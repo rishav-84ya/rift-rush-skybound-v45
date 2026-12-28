@@ -1,0 +1,43 @@
+Listening on http://127.0.0.1:8741
+{"build":45,"binary":true,"modes":["solo","teams"],"maxPlayers":8,"defaultHP":250,"protocol":41,"targetHz":30,"physicsHz":120,"test":true}
+{"event":"match45","connections":2,"lateTicks":3,"ticks":300,"outBytes":391440}
+{
+  "mode": "teams",
+  "target": "ws://127.0.0.1:8741",
+  "binary": true,
+  "players": 2,
+  "elapsed": 16.08,
+  "ticksPerSec": 29.51,
+  "tickMs": {
+    "n": 475,
+    "median": 33,
+    "p95": 36,
+    "p99": 63,
+    "max": 102
+  },
+  "ticksOver50": 7,
+  "inputToSnapshotMs": {
+    "n": 921,
+    "median": 29.1,
+    "p95": 41.68,
+    "p99": 66.05,
+    "max": 133.96
+  },
+  "clientUpdateMs": {
+    "n": 945,
+    "median": 33.24,
+    "p95": 42.23,
+    "p99": 64.74,
+    "max": 128.6
+  },
+  "bytesPerSecond": [
+    26785,
+    26775
+  ],
+  "opens": [
+    1,
+    1
+  ],
+  "errors": 0,
+  "shots": 921
+}

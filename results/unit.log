@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node tests/rooms44.mjs && node tests/rim44.mjs && node tests/late43.mjs && node tests/binary45.mjs && node tests/match41.mjs && node tests/arsenal42.mjs
+
+PASS teams 8 seats, 250 HP, 9th denied, invalid teams rejected, 90 snapshots per client, held inputs released
+PASS solo 8 seats, 250 HP, 9th denied, invalid teams rejected, 90 snapshots per client, held inputs released
+PASS rim only, retraction and release across 360 degrees
+PASS slow input keeps socket, next tick accepted, dead socket retired
+PASS binary Unicode, precision, length limits, truncation, text fallback
+PASS roles, capacity, clock ownership, command deduplication, stale inputs, firing, unsolicited snapshots, stale control release
+PASS resume, creator disconnect, bot AI, score retention, expired token, lobby transfer and empty room cleanup
+PASS 32 authoritative solo and Teams maps with creator replaced by bot
+PASS slow recipient bounded, unaffected peer, newest state on recovery
+PASS V41.1 map bytes, 20 unique families, EVO switching, slot privacy, retired IDs and ground pickup on the server
