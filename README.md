@@ -1,61 +1,192 @@
-# Rift Rush Skybound V45 — Online multiplayer
+<div align="center">
 
-A standalone, self-hosted server for human multiplayer in Rift Rush. The server uses the original V45 protocol 41, authoritative match simulation, binary MessagePack frames, room PINs, seat authentication, reconnects, and solo/team play for up to eight players per room. No external model API, agent gateway, hosted relay account or provider-specific runtime is required. The existing normal game simulation (including takeover after a player leaves) is retained.
+<img src="docs/rift-arena-banner.svg" alt="RIFT Line Arena V45 — Android multiplayer" width="100%">
 
-## Cloudflare Worker landing page
+# RIFT Line Arena
 
-`worker.js` serves a responsive game page at `/`, a QR graphic at `/qr.svg`, and a stable APK redirect at `/download`. The original `/v41/health` and `/v41/room/123456` multiplayer endpoints use `server/GameRoom.js` and the existing `MATCHES41` Durable Object binding, so the site does not replace the game networking service. `wrangler.toml` restores the optional Cloudflare deployment configuration.
+**Rift Rush Skybound V45** · An Android arena shooter built for playing with friends.
 
-**APK availability:** the original 10,443,795-byte `Rift-Rush-Skybound-v45.apk` is stored in private Git history (commit `85f08e911afd0f2dd82ef77938527b69e81c66f2`). By default `/download` redirects to its authenticated GitHub raw-file link. For a QR code anyone can use without a GitHub account, publish the APK to a public HTTPS download host and set the Cloudflare Worker variable `APK_URL` to that exact APK URL. The QR always points to `/download`, so it does not need to be regenerated when the target changes. Do not store GitHub access tokens in the page or public source.
+[![Version](https://img.shields.io/badge/VERSION-V45-20b8d8?style=flat-square)](https://github.com/rishav-84ya/rift-rush-skybound-v45)
+[![Android](https://img.shields.io/badge/PLATFORM-Android-34a853?style=flat-square&logo=android&logoColor=white)](#get-the-game)
+[![Multiplayer](https://img.shields.io/badge/ONLINE-up%20to%208%20players-2563eb?style=flat-square)](#play-with-friends)
+[![Protocol](https://img.shields.io/badge/PROTOCOL-41-7756cb?style=flat-square)](#multiplayer-architecture)
+[![V45 verification](https://github.com/rishav-84ya/rift-rush-skybound-v45/actions/workflows/verify-v45.yml/badge.svg?branch=main)](https://github.com/rishav-84ya/rift-rush-skybound-v45/actions/workflows/verify-v45.yml)
 
-```sh
-npm install
-npm run check  # validates Cloudflare bundling without deployment
-npm run deploy # deploys the existing Worker name and Durable Object binding
+[**Download page**](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [**How to play**](#play-with-friends) · [**Run a server**](#run-your-own-server) · [**Report an issue**](https://github.com/rishav-84ya/rift-rush-skybound-v45/issues)
+
+Made by [**Rishav Chaurasiya**](https://github.com/rishav-84ya)
+
+</div>
+
+---
+
+## The game
+
+Fast-paced, side-view arena combat with solo and team matches, aerial movement, weapons, cover and a six-digit room PIN to play with friends.
+
+| Solo arena | Team battles | Online rooms | Local play |
+| :--- | :--- | :--- | :--- |
+| Free-for-all against other players. | Join teams of up to 4 vs 4. | Create a room and invite friends over the internet. | The original Android game also includes LAN/hotspot and offline play. |
+
+| Online capacity | Simulation target | Transport | Current build |
+| :---: | :---: | :---: | :---: |
+| **8 players** | **30 ticks/s** | **Binary WebSocket** | **V45** |
+
+> **Project scope:** This repository contains the multiplayer server, shared simulation, client transport integration and download landing page. It is not the complete Android app source. The original game simulation retains its existing player-leaver takeover behavior; external LLM/agent integration is not required.
+
+## Get the game
+
+| Download | Details |
+| :--- | :--- |
+| [**APK download page**](https://rift-rush-skybound-v45.officialtips527.workers.dev/#download) | Android V45, with a mobile-friendly download page and QR code. |
+| [**Original V45 APK in Git history**](https://github.com/rishav-84ya/rift-rush-skybound-v45/blob/85f08e911afd0f2dd82ef77938527b69e81c66f2/Rift-Rush-Skybound-v45.apk) | Historical Android build, 10,443,795 bytes (~10 MB). The file is not present on the current main branch. |
+| [GitHub Releases](https://github.com/rishav-84ya/rift-rush-skybound-v45/releases) | Future release packages; no GitHub Release was listed when this README was updated. |
+
+The download site uses a stable `/download` redirect and QR code. Availability depends on the deployed Worker and its configured APK URL; the historical build is not a newly tested or signed release. The planned custom domain is `rishavchaurasiya.com.np` (activation not yet verified).
+
+## Play with friends
+
+| 1. Install | 2. Host | 3. Join |
+| :--- | :--- | :--- |
+| Install a compatible V45 Android build on each phone. | Choose online multiplayer, create a room and share the six-digit PIN. | Select the same game server, enter the PIN and join the match. |
+
+**Over the internet:** Friends in different cities or countries can join the same room when their compatible clients can reach the same online game server. The route and internet connection determine latency.
+
+**LAN / hotspot:** The original Android game supports local play. Connect both phones to the same Wi-Fi network or hotspot and use the local multiplayer option. The internet game server is not needed for this path.
+
+## Multiplayer architecture
+
+The online server owns match state, physics and multiplayer synchronization. Clients send inputs and receive match snapshots using protocol 41 with MessagePack serialization.
+
+```mermaid
+flowchart LR
+    A["Android player A"] <-->|"Inputs / snapshots"| S["Game server"]
+    B["Android player B"] <-->|"Inputs / snapshots"| S
+    C["Other players"] <-->|"Inputs / snapshots"| S
+    S --> M["Authoritative match simulation"]
+    M --> R["Room PIN · seats · reconnects"]
 ```
 
-Only use the Cloudflare deployment if you still want Cloudflare hosting. The Node.js server below is an independent hosting option; do not run both against the same room expecting shared game state.
+Choose **one** hosting path per room:
 
-## Run locally
+| Hosting option | Runtime | Purpose |
+| :--- | :--- | :--- |
+| Cloudflare Worker | Worker + `MATCHES41` Durable Object | Optional hosted multiplayer and APK landing page. |
+| Self-hosted server | Node.js 22+ and `ws` | Independent multiplayer deployment on a reachable VPS or machine. |
 
-Node.js 22 or newer is required. Install the WebSocket dependency and start:
+The two hosting paths do not share match state. GitHub stores the code but does not itself host a continuously running game server.
 
-```sh
+## Run your own server
+
+### Requirements
+
+- Node.js 22 or newer
+- npm
+- A reachable host and valid TLS configuration for internet multiplayer
+
+```bash
+git clone https://github.com/rishav-84ya/rift-rush-skybound-v45.git
+cd rift-rush-skybound-v45
 npm install
 npm test
 npm start
 ```
 
-Local endpoint: `http://127.0.0.1:8741/v41/health`. The game protocol accepts WebSocket upgrades at `/v41/room/123456` (replace with the room PIN).
+Local server health: [http://127.0.0.1:8741/v41/health](http://127.0.0.1:8741/v41/health)  
+WebSocket room path: `/v41/room/123456` (replace the digits with your actual room PIN).
 
-## Play across the internet
+<details>
+<summary><b>Expose the Node.js server securely over the internet</b></summary>
 
-GitHub stores code; it does not provide a continuously running WebSocket game server. Run this project on a reachable machine (a VPS, dedicated server, or a home machine with a reachable public address and appropriate firewall/router rules). Select a location close to the players. For public use, provide a valid TLS certificate and key for your own hostname and open the selected TCP port, or use a TLS reverse proxy that supports persistent WebSocket upgrades.
+Run the server on a VPS, dedicated server, or a reachable home machine. Choose a location near the players and configure your firewall/router and TLS.
 
-```sh
-HOST=0.0.0.0 PORT=8741 TLS_CERT=/path/to/fullchain.pem TLS_KEY=/path/to/privkey.pem npm start
+```bash
+HOST=0.0.0.0 PORT=8741 \
+TLS_CERT=/path/to/fullchain.pem \
+TLS_KEY=/path/to/privkey.pem npm start
 ```
 
-Once reachable, the endpoint is `https://your-server.example:8741`. A TLS reverse proxy on port 443 can instead forward to the local HTTP listener on 8741. Restrict direct backend access when using a proxy. Monitor load and restrict access if running for a private group. Default process limits are 64 rooms and 256 open connections, configurable via MAX_ROOMS and MAX_PEERS. Matches are in memory and are lost if the process restarts. A six-digit room code is not a password against determined guessing.
+Use an endpoint like `https://your-server.example:8741`. Alternatively use a TLS reverse proxy on port 443 that supports persistent WebSocket upgrades; restrict direct backend access when using a proxy.
 
-## Update the phone clients
+Default process limits are 64 rooms and 256 open connections, configurable through `MAX_ROOMS` and `MAX_PEERS`. Matches live in memory and disappear if the process restarts. A six-digit PIN is not a strong password; monitor load and restrict access for private play.
 
-The repository contains multiplayer source and a lightweight download landing page, not the complete Android application. The full Android/web application and original V45 APK remain accessible in Git history. Existing APKs designed for the original Cloudflare V45 endpoint may continue to use that endpoint while the Worker is running; a different self-hosted Node server address requires a client update.
+</details>
 
-1. Obtain the full earlier V45 source from your own saved archive or the prior commit in Git history (the **rollback-before-ai-v2** previous commit is the original human-game baseline).
-2. From this repository run `node client/apply.mjs /path/to/full-v45-source`. This installs the configurable transport, updates the address field, shares the address with invitations, removes the old STUN endpoint and updates the privacy text.
-3. Build and sign a new APK using the full project's build instructions and your signing key. Both phones need the updated build.
-4. On each phone open Multiplayer → Multiplayer server → Change address. Enter the same HTTPS server URL and save. One friend creates a room, shares the PIN, and the others join. Local LAN/hotspot play is unchanged.
+<details>
+<summary><b>Optional Cloudflare deployment and download website</b></summary>
 
-Publishing code to GitHub alone does not provision a live game server. Internet multiplayer requires either a working Cloudflare Worker deployment or a reachable self-hosted server. Zero internet latency cannot be guaranteed; simulation targets 30 ticks/second, independent of the phones' rendering rate.
+```bash
+npm install
+npm run check   # bundle validation, no deployment
+npm run deploy  # deploy the configured Worker
+```
 
-## Contents
+| Route / binding | Role |
+| :--- | :--- |
+| `/` | Game showcase, download and developer contact |
+| `/download` | APK redirect |
+| `/qr.svg` | QR code pointing at the download route |
+| `/v41/health` | Multiplayer health endpoint |
+| `/v41/room/<six-digit-pin>` | Multiplayer WebSocket room |
+| `MATCHES41` | Durable Object binding for game rooms |
 
-- `worker.js` and `wrangler.toml`: Cloudflare landing page, QR/download routes, and existing multiplayer Worker entrypoint.
-- `server/`: portable WebSocket adapter, Cloudflare room Durable Object, and authoritative match logic.
-- `web/`: shared multiplayer simulation, maps/weapons configuration, wire codec, and configurable client transport (not a complete web app).
-- `client/`: integration script for the full phone client.
-- `tests/`: room capacity, maps, weapon switching, input expiry, rejoin, codec, timing, and live local WebSocket tests.
-- `codec/`: bundled codec license.
+Configure the Worker variable `APK_URL` with a public HTTPS APK URL for reliable public downloads. Without it, the Worker falls back to the historic GitHub APK link. Do not embed GitHub access tokens in the website or repository. The QR always points to `/download`, so changing the destination does not require regenerating the QR. Once the custom domain has been approved and activated, it can be connected to the existing Worker.
 
-The server is intended for testing/private play. Device installation, public internet round-trip time, and sustained production load require separate verification.
+</details>
+
+<details>
+<summary><b>Configure or rebuild Android clients for a new server</b></summary>
+
+The repository is not the full Android source. Obtain the earlier full V45 source from your saved archive or repository history; the `rollback-before-ai-v2` baseline is the earlier human-game version.
+
+```bash
+node client/apply.mjs /path/to/full-v45-source
+```
+
+This script installs the configurable transport, updates the address field and invitations, removes the old STUN endpoint, and updates privacy text. Apply it to the matching source version, then build and sign the APK with your existing signing key and full project's build instructions. Both clients need compatible builds.
+
+On each phone, open **Multiplayer → Multiplayer server → Change address** and enter the same HTTPS server URL. Existing APKs targeting the original Cloudflare V45 endpoint may still work with that endpoint while the Worker is running; using a different self-hosted endpoint requires a compatible client update. The integration leaves the original local LAN/hotspot path unchanged.
+
+</details>
+
+## Repository structure
+
+```text
+rift-rush-skybound-v45/
+├── .github/workflows/   Automated multiplayer & Worker checks
+├── client/              Integration for the full Android source
+├── codec/               MessagePack codec license
+├── docs/                Project artwork
+├── server/              Online room and match simulation
+├── tests/               Protocol, physics and network checks
+├── web/                 Shared engine, wire format and transport
+├── worker.js            Cloudflare web and multiplayer entry point
+├── wrangler.toml        Cloudflare binding configuration
+└── package.json         Node dependencies and scripts
+```
+
+## Next milestones
+
+- [ ] Publish a verified, versioned APK release and confirm the public download/QR path.
+- [ ] Connect the approved custom domain to the existing Worker.
+- [ ] Test online matches between remote devices and hotspot/LAN matches on physical phones.
+
+## Quality checks
+
+| Command | What it checks |
+| :--- | :--- |
+| `npm test` | Room capacity, binary codec, match simulation, weapon behavior, physics and local WebSocket connectivity. |
+| `npm run check` | Cloudflare Worker bundling without deployment. |
+| [GitHub Actions](https://github.com/rishav-84ya/rift-rush-skybound-v45/actions) | Automated verification on main pushes and pull requests. |
+
+Device installation, real internet RTT, hotspot behavior and long-running production load require separate device/network testing. The simulation targets 30 server ticks per second; device frame rates vary. Zero internet latency is not possible.
+
+---
+
+<div align="center">
+
+### Built for the squad. Maintained by Rishav.
+
+[GitHub profile](https://github.com/rishav-84ya) · [Game website](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Feedback & bug reports](https://github.com/rishav-84ya/rift-rush-skybound-v45/issues)
+
+</div>
