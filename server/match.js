@@ -78,7 +78,7 @@ export class Match {
       const key=crypto.randomUUID();
       const p=E.addPilot(r,{name:d.name,profile:d.profile},key,now);
       this.place(p);this.owner??=p;
-      this.seats.set(key,{p,socket,stamps:[],last:now});socket.key=key;
+      this.seats.set(key,{p,socket,stamps:[],last:now,ai:d.action==='join'&&d.aiAgent===true, strategy:['hunt','guard','evade','manual'].includes(d.strategy)?d.strategy:'hunt'});socket.key=key;
     }
     if(!r)return fail('Room closed.',404);
     const seat=this.seats.get(fresh?socket.key:d.key);
@@ -90,6 +90,10 @@ export class Match {
       old?.end(4001,'Seat resumed');
     }
     const p=seat.p;seat.last=now;
+    if(seat.ai&&d.action==='sync'){
+      if(['hunt','guard','evade','manual'].includes(d.strategy))seat.strategy=d.strategy;
+      if(typeof d.aiName==='string'){const n=d.aiName.replace(/[^a-z0-9 _-]/gi,'').trim().slice(0,16);if(n)p.name=n;}
+    }
     if(d.action==='timing'&&r.stage==='playing'&&(!seat.timed||now-seat.timed>=1000)){
       seat.timed=now;return {protocol:41,periods:this.periods.slice(this.cursor%1800).concat(this.periods.slice(0,this.cursor%1800))};
     }
@@ -201,11 +205,23 @@ export class Match {
   tick(now){
     const r=this.world;if(!r)return;
     for(const seat of this.seats.values()){
-      if(now-seat.last>8500||seat.lost!=null&&now-seat.lost>5000||now-this.created>7200000){
+      if((!seat.ai&&(now-seat.last>8500||seat.lost!=null&&now-seat.lost>5000))||now-this.created>7200000||seat.ai&&r.stage==='waiting'&&(seat.started||now-seat.last>300000)){
         this.release(seat,now);seat.socket?.end(4002,'Seat expired');
       }
     }
     if(!this.world||r.stage!=='playing')return;
+    for(const seat of this.seats.values()){
+      if(!seat.ai)continue;
+      seat.started=true;
+      const p=seat.p, enemies=[...r.players.values()].filter(q=>q!==p&&!q.dead&&q.hp>0&&(r.mode!=='teams'||q.team!==p.team));
+      enemies.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+      const q=enemies[0],i={seq:now,autoLoot:true,autoReload:true};
+      if(q&&!p.dead&&seat.strategy!=='manual'){
+        const x=q.x-p.x,y=q.y-p.y,d=Math.hypot(x,y),range=seat.strategy==='guard'?275:155;
+        Object.assign(i,{aim:Math.atan2(y+(q.vy||0)*.12,x+(q.vx||0)*.12),move:seat.strategy==='evade'?-Math.sign(x):Math.abs(x)>range?Math.sign(x):.74*Math.sin(now/500),jet:p.fuel>6&&(y< -46||p.vy>240),thrust:1,fire:d<325&&!q.shield&&seat.strategy!=='evade',reload:p.ammo===0});
+      }
+      if(seat.strategy!=='manual')this.input(seat,{input:i},now);
+    }
     this.gap=now-r.now;
     if(this.periods.length<1800)this.periods.push(this.gap);
     else this.periods[this.cursor++%1800]=this.gap;
@@ -219,6 +235,7 @@ export class Match {
     E.advance(r,this.controls,now);
     this.sendPhase^=1;
     if(r.stage==='waiting'){
+      for(const seat of [...this.seats.values()])if(seat.ai&&seat.started){this.release(seat,now);seat.socket?.end(1000,'Match finished');}
       for(const p of r.players.values())if(p.bot)r.players.delete(p.id);
     }
     for(const seat of this.seats.values()){
