@@ -1,4 +1,0 @@
-Binary WSS 200 bytes, n=300, median/p95 ms 0.276 0.803
-Binary WSS 1000 bytes, n=300, median/p95 ms 0.285 0.487
-QUIC datagram 200 bytes, n=300, median/p95 ms 0.562 3.165
-QUIC datagram 1000 bytes, n=300, median/p95 ms 0.533 1.252
