@@ -1,12 +1,21 @@
 {
   "name": "rift-v45-multiplayer",
-  "version": "45.0.0",
+  "version": "45.0.1",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node tests/rooms44.mjs && node tests/binary45.mjs && node tests/match41.mjs && node tests/arsenal42.mjs && node tests/physics45.mjs && node tests/network.mjs"
+    "test": "node tests/rooms44.mjs && node tests/binary45.mjs && node tests/match41.mjs && node tests/arsenal42.mjs && node tests/physics45.mjs && node tests/network.mjs",
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
   },
-  "dependencies": {"ws": "8.23.4"}
+  "dependencies": {
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
 }
