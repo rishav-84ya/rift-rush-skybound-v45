@@ -36,7 +36,7 @@ export class Match {
   }
   release(seat,now){
     const r=this.world,p=seat.p;
-    this.seats.delete(p.secret);delete this.controls[p.secret];delete p.secret;
+    this.seats.delete(p.secret);delete this.controls[p.secret];delete p.secret;delete p.aiStrategy;
     if(this.owner===p)this.owner=this.seats.values().next().value?.p;
     if(r.stage==='playing'){
       r.takeovers.push({id:p.voiceId,name:p.name,at:now});
@@ -214,6 +214,8 @@ export class Match {
     for(const seat of this.seats.values()){
       if(!seat.ai)continue;
       seat.started=true;
+      seat.p.aiStrategy=seat.strategy;
+      if(seat.strategy==='hunt')continue;
       const p=seat.p, enemies=[...r.players.values()].filter(q=>q!==p&&!q.dead&&q.hp>0&&(r.mode!=='teams'||q.team!==p.team));
       enemies.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
       const q=enemies[0],i={seq:now,autoLoot:true,autoReload:true};
