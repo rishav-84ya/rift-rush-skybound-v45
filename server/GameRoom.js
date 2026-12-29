@@ -1,3 +1,4 @@
+import {NovaRoom} from '../nova/server/GameRoom.js';
 import "../web/binary.js";
 import { DurableObject } from 'cloudflare:workers';
 import { Match, STEP, encode } from './match.js';
@@ -8,6 +9,10 @@ export class GameRoom41 extends DurableObject {
   peers=new Set();
   bytes=0; intervals=0; late=0;
   fetch(request){
+    if(new URL(request.url).searchParams.get('nova')==='5'){
+      this.nova??=new NovaRoom();
+      return this.nova.fetch(request);
+    }
     if(this.peers.size>=20)return new Response('Room busy',{status:429});
     this.game??=new Match(new URL(request.url).pathname.split('/').pop());
     const [client,ws]=Object.values(new WebSocketPair());
