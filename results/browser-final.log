@@ -1,8 +1,0 @@
-Listening on http://127.0.0.1:8741
-{"build":45,"binary":true,"modes":["solo","teams"],"maxPlayers":8,"defaultHP":250,"protocol":41,"targetHz":30,"physicsHz":120,"test":true}
-PASS online paused FPS, resume and no spawn picker
-{ shots: [ 0, 1 ], frames: 146, replies: 80, timeouts: 0 }
-{ shots: [ 1, 0 ], frames: 114, replies: 67, timeouts: 0 }
-PASS creator and joiner on server, synchronized firing
-PASS joiner reconnects to original seat
-PASS creator app closed, clock continues, bot and notification visible
