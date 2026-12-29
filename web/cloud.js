@@ -1,16 +1,22 @@
 'use strict';
 // V41 test transport. A lobby leader has the same gameplay path as every other pilot.
 const CloudMatch=(()=>{
- const defaultHost='riftline-v44-sky-test-riftline-relay.officialtips527.workers.dev';
- const storage='rift44-preview',allowed=/^(?:[a-z0-9-]{1,48}-riftline-relay|skybound-v45-preview)\.officialtips527\.workers\.dev$/;
+ const storage='rift45-server-url';
  let link=null,id=0,pin='';
- function host(){
-   const name=localStorage.getItem(storage);
-   return allowed.test(name)?name:defaultHost
+ function parse(raw){
+   try{
+     const u=new URL(raw.trim());
+     if(!['https:','wss:','http:','ws:'].includes(u.protocol)||u.username||u.password||u.search||u.hash||u.pathname!=='/')return '';
+     const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
+     if((u.protocol==='http:'||u.protocol==='ws:')&&!local)return '';
+     return (u.protocol==='wss:'||u.protocol==='https:'?'https://':'http://')+u.host;
+   }catch{return ''}
  }
+ function host(){return parse(localStorage.getItem(storage)||'')}
  function configure(raw){
-   const name=raw.trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/$/,'')||defaultHost;
-   if(!allowed.test(name)||name.split('.')[0].length>63)return false;
+   const name=parse(raw);
+   if(!name)return false;
+   if(link)dispose(link,error('Server address changed.'));
    localStorage.setItem(storage,name);return true
  }
  const error=(message,status=503)=>Object.assign(Error(message),{status});
@@ -20,7 +26,9 @@ const CloudMatch=(()=>{
    c.pending.clear();try{c.ws.close()}catch{}
  }
  function open(code,receive){
-   const ws=new WebSocket('wss://'+host()+'/v41/room/'+code);
+   const address=host();
+   if(!address)throw error('Set the multiplayer server address first.',400);
+   const ws=new WebSocket(address.replace(/^http/,'ws')+'/v41/room/'+code);
    ws.binaryType='arraybuffer';
    const c=link={ws,pending:new Map(),code};
    ws.onopen=()=>{
@@ -54,8 +62,8 @@ const CloudMatch=(()=>{
      p.resolve(v);
      if(p.tick)for(const [k,q] of c.pending)if(k<rid&&q.tick)q.resolve(v);
    };
-   ws.onclose=e=>dispose(c,error(e.reason||'Game server unavailable. Check the test preview.',[4001,4002].includes(e.code)?403:503));
-   ws.onerror=()=>dispose(c,error('V41 preview unavailable. Check the server address.'));
+   ws.onclose=e=>dispose(c,error(e.reason||'Game server unavailable. Check the server address.',[4001,4002].includes(e.code)?403:503));
+   ws.onerror=()=>dispose(c,error('Multiplayer server unavailable. Check the server address.'));
    return c
  }
  async function request(action,data,receive){

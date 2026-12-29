@@ -1,61 +1,46 @@
-# Rift Rush · Skybound V45
+# Rift Rush Skybound V45 — Online multiplayer
 
-Android test build for account-free play. Install Rift-Rush-Skybound-v45.apk on each phone. Package app.rift.skybound2 installs separately from V44. It starts a fresh save. Local profile, settings, presets and career are held in WebView local storage. There is no sign-in, Supabase, player database or GitHub lookup. Clearing storage or removing the app can erase progress. No cross-device restore or verified player identity.
+A standalone, self-hosted server for human multiplayer in Rift Rush. The server uses the original V45 protocol 41, authoritative match simulation, binary MessagePack frames, room PINs, seat authentication, reconnects, and solo/team play for up to eight players per room. No external model API, agent gateway, hosted relay account or provider-specific runtime is required. The existing normal game simulation (including takeover after a player leaves) is retained.
 
-## Play
+## Run locally
 
-- Open Practice offline or choose Multiplayer. For LAN, connect both phones to the same private hotspot. The creator runs the LAN game.
-- Online players must use the same server. Create a room and share the six digits. The joiner enters the room code once. V45 pre-fills the last online code for ten minutes on that server. It can expire before then. A temporary seat token lets the original client recover short disconnects.
-- The included APK defaults to the existing V44 preview for compatibility. TXT on the stats line means text. To test V45 after staging, open Multiplayer → Test server → Change address on every phone. Enter skybound-v45-preview.officialtips527.workers.dev only after verifying that deployment in the officialtips527 account. Save and reopen the room. BIN means binary frames were received. No game data is routed through GitHub.
-
-## Implementation
-
-The inherited Java Android WebView and hotspot bridge are compiled in android-shell.zip. The original Java sources were unavailable. build.py replaces assets, icon and manifest values and uses a new ephemeral key each run. Keep the included test build for matching signatures. Rebuilding without a matching key requires removing the old V45 test package first, which can lose data. Use a maintained native project and a stable signing key before release.
-
-The 16 parallax backgrounds use a cached WebGL 2 texture with Canvas fallback on context loss, unsupported hardware or Eco mode. Foreground and HUD remain Canvas 2D. The small textures are generated from the packaged sheets to allow WebGL upload on file origins. Gameplay still runs during texture load.
-
-One Durable Object owns each online room, including movement, collisions, weapons, AI, score and time. Simulation targets 30 ticks/s, with 120 Hz physics substeps. Each client predicts local movement, reconciles snapshots and interpolates other players. At six or more players the Worker alternates recipients for 15 snapshots/s per phone. MessagePack follows a text handshake on the existing v41 route. No player data is persisted by the Worker. SQLite-backed class registration is for Cloudflare provisioning only. In-memory rooms are lost on restart. Worker observability logs periodic aggregate counts. Client diagnostics remain local.
-
-## Reproduce
-
-Use Node 24, npm, Python 3 with cryptography, OpenSSL and a Chromium executable. Generated assets are checked in.
+Node.js 22 or newer is required. Install the WebSocket dependency and start:
 
 ```sh
 npm install
 npm test
-npm run check
-bash local-test.sh node tests/bench41.mjs 4
-TEAMS=1 bash local-test.sh node tests/bench41.mjs 8
-TEXT45=1 bash local-test.sh node tests/bench41.mjs 4
-bash local-test.sh node tests/controls-match41.mjs 2
-node tests/physics45.mjs
-# Set CHROMIUM to the local executable first
-node verify45.cjs
-SOFTWARE_GL=1 node verify45.cjs
-node lan45.cjs
-bash local-test.sh node chromium41.cjs
-# Optional encrypted loopback benchmark in an isolated Python environment
-python -m pip install aioquic==1.10.0 websockets==16.0
-python tests/transport45.py
-# Rebuild in a working copy, overwrites the test APK
-python build.py
-python verify.py
+npm start
 ```
 
-Regenerate web/binary.js with npm run codec and web/landscapes.js with node codec/landscapes.cjs. The Worker uses the checked-in JS modules directly. No automatic deployment workflow is included. Wrangler dry-run only checks the bundle. For authorized staging use a separate Worker named skybound-v45-preview with this wrangler.toml and a fresh namespace. Verify /v41/health reports build 45 and binary true before testing. Never point this configuration at the existing production Worker.
+Local endpoint: `http://127.0.0.1:8741/v41/health`. The game protocol accepts WebSocket upgrades at `/v41/room/123456` (replace with the room PIN).
 
-## Measurements
+## Play across the internet
 
-Local workerd and simulated clients ran on one machine. Each measured segment lasted about 16 seconds. Input-to-snapshot includes scheduling and excludes rendering. These results do not measure real internet RTT or phone FPS.
+GitHub stores code; it does not provide a continuously running WebSocket game server. Run this project on a reachable machine (a VPS, dedicated server, or a home machine with a reachable public address and appropriate firewall/router rules). Select a location close to the players. For public use, provide a valid TLS certificate and key for your own hostname and open the selected TCP port, or use a TLS reverse proxy that supports persistent WebSocket upgrades.
 
-| Players | Mode | Ticks/s | Tick p95 ms | Input-to-snapshot p95 ms | Ticks over 50 ms |
-|---|---|---:|---:|---:|---:|
-| 2 | 1v1 | 29.51 | 36 | 41.68 | 7 |
-| 4 | FFA | 29.70 | 36 | 46.90 | 5 |
-| 8 | 4v4 | 29.00 | 37 | 77.08 | 9 |
+```sh
+HOST=0.0.0.0 PORT=8741 TLS_CERT=/path/to/fullchain.pem TLS_KEY=/path/to/privkey.pem npm start
+```
 
-All three reported zero request errors. Four-player payloads averaged roughly 44 kB/s per recipient versus 66 kB/s with text in separate runs. An experimental eight-player full-rate run (fast8.log) raised bandwidth to about 74 kB/s and p95 input delay to 103 ms, so that change was reverted. With injected jitter, two-player p95 input delay reached 193 ms. Stutters remain possible.
+Once reachable, the endpoint is `https://your-server.example:8741`. A TLS reverse proxy on port 443 can instead forward to the local HTTP listener on 8741. Restrict direct backend access when using a proxy. Monitor load and restrict access if running for a private group. Default process limits are 64 rooms and 256 open connections, configurable via MAX_ROOMS and MAX_PEERS. Matches are in memory and are lost if the process restarts. A six-digit room code is not a password against determined guessing.
 
-The JS world advance p95 was 1.09 ms per tick in a separate Node run without transport. No Rust/WASM port was justified by that measurement. The Python encrypted loopback echo test measured lower median times with WebSockets than QUIC datagrams. This comparison depends on the Python libraries and does not predict real mobile performance. QUIC is benchmark-only.
+## Update the phone clients
 
-See results/ for measurements. Chromium tested simulated LAN using a mock native bridge, online reconnect and bot takeover. Software WebGL tested context loss. Scripted fullscreen calls can be denied without a gesture. Still required before shipping are multi-phone hotspot, cellular and real V45 edge tests, sustained thermal and frame pacing tests, native bridge review, abuse controls for public rooms and release signing.
+The repository now contains multiplayer source only. The full Android/web application and old APKs remain accessible in Git history. Existing V45 APKs have the previous provider's URL restrictions and will not connect to this server unchanged.
+
+1. Obtain the full earlier V45 source from your own saved archive or the prior commit in Git history (the **rollback-before-ai-v2** previous commit is the original human-game baseline).
+2. From this repository run `node client/apply.mjs /path/to/full-v45-source`. This installs the configurable transport, updates the address field, shares the address with invitations, removes the old STUN endpoint and updates the privacy text.
+3. Build and sign a new APK using the full project's build instructions and your signing key. Both phones need the updated build.
+4. On each phone open Multiplayer → Multiplayer server → Change address. Enter the same HTTPS server URL and save. One friend creates a room, shares the PIN, and the others join. Local LAN/hotspot play is unchanged.
+
+No public endpoint is provisioned by this repository. Without a running, reachable replacement server, internet multiplayer will be offline. Zero internet latency cannot be guaranteed; simulation targets 30 ticks/second, independent of the phones' rendering rate.
+
+## Contents
+
+- `server/`: portable WebSocket adapter and authoritative match logic.
+- `web/`: shared multiplayer simulation, maps/weapons configuration, wire codec, and configurable client transport (not a complete web app).
+- `client/`: integration script for the full phone client.
+- `tests/`: room capacity, maps, weapon switching, input expiry, rejoin, codec, timing, and live local WebSocket tests.
+- `codec/`: bundled codec license.
+
+The server is intended for testing/private play. Device installation, public internet round-trip time, and sustained production load require separate verification.
