@@ -723,7 +723,7 @@ function tick(r){
  }
  for(const p of r.players.values()){
   if(p.dead>0){p.cutterLock=Math.max(0,(p.cutterLock||0)-DT);if(p.dead>500)continue;p.dead-=DT;if(p.dead<1e-8)spawn(p);continue}
-  const i=p.bot?botInput(p,r):p.input;
+  const i=(p.bot||p.aiStrategy==='hunt')?botInput(p,r):p.input;
   poweredTick(p);
   if(!p.zombie&&(p.powerClock-=DT)<=0){p.powerClock=24;const ability=p.person%12;if(ability===3)p.shield=4;if(ability===4)p.rush=5;if(ability===7){p.fuel=100;p.boost=5}if(ability===9)p.fury=5;if(ability===1||ability===6||ability===0){for(const q of r.players.values())if(q!==p&&!q.dead&&!allies(r,q,p.id)&&Math.hypot(q.x-p.x,q.y-p.y)<100){if(ability===1){q.vx*=.1;q.vy*=.1}else damage(r,q,Math.ceil(q.maxHp*.12),p.id,'EVO power')}}if(ability===2)p.shield=1.5;if(ability===8)p.rescue=1;event(r,{kind:'blast',x:p.x,y:p.y,radius:75,color:p.color,life:.35});}
   p.cutterLock=Math.max(0,p.cutterLock-DT);p.tossLock=Math.max(0,p.tossLock-DT);p.shield=Math.max(0,p.shield-DT);p.cool=Math.max(0,p.cool-DT);
