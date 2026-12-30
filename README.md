@@ -1,34 +1,62 @@
-<div align="center">
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:000000,100:087F35&height=220&section=header&text=RIFT%20RUSH%20V45&fontSize=38&fontColor=FFFFFF&animation=fadeIn" alt="RIFT RUSH V45"/>
-
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=39FF88&center=true&vCenter=true&width=650&lines=Android;Multiplayer;Game%20website" alt="Android | Multiplayer | Game website"/>
-
-| **Android** | **Multiplayer** | **Game website** |
-| :---: | :---: | :---: |
-| ![Project](https://img.shields.io/badge/PROJECT-000000?style=for-the-badge&labelColor=087F35) | ![Code](https://img.shields.io/badge/SOURCE-000000?style=for-the-badge&logo=github) | ![Lab](https://img.shields.io/badge/RISHAV-LAB-087F35?style=for-the-badge) |
-
-</div>
-
----
+[![RIFTRUSH V45 Pixel World • Lynx in Night Market](docs/cover.png)](https://rift-rush-skybound-v45.officialtips527.workers.dev/)
 
 <div align="center">
 
-<img src="docs/readme-banner.svg" width="100%" alt="RIFTRUSH V45 — Pixel World">
+**ANDROID 8+　 /　 TEST BUILD 4518　 /　 4.23 MB**
 
-[![Download APK](https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-39E6A5?style=for-the-badge&logo=android&logoColor=black)](https://rift-rush-skybound-v45.officialtips527.workers.dev/download)
-[![Website](https://img.shields.io/badge/EXPLORE-GAME_SITE-38BDF8?style=for-the-badge&logo=cloudflare)](https://rift-rush-skybound-v45.officialtips527.workers.dev/)
-[![Server health](https://img.shields.io/badge/SERVER-HEALTH-8B5CF6?style=for-the-badge)](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
-[![QR](https://img.shields.io/badge/SCAN-QR_CODE-F59E0B?style=for-the-badge)](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg)
+[**▼ DOWNLOAD APK**](https://rift-rush-skybound-v45.officialtips527.workers.dev/download?build=4518)　 ·　 [**▶ WATCH 12s**](https://rift-rush-skybound-v45.officialtips527.workers.dev/#watch)　 ·　 [**♫ COMBAT AUDIO**](https://rift-rush-skybound-v45.officialtips527.workers.dev/pixel/combat.mp3)　 ·　 [**SCAN QR**](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg)
 
-**PIXEL WORLD / NATIVE ANDROID / VERSION 45.0.0018**
-
-
-[Gameplay](#-combat-showcase) · [Arenas](#-arena-atlas) · [Loadouts](#-pick-a-loadout) · [Multiplayer](#-play-with-friends) · [Build](#-build-and-verify)
-
-<img src="dist45/league.webp" width="100%" alt="Pixel World home screen">
+[Install](#install-on-android) · [Troubleshooting](#installation-help) · [Controls](#pixel-world-controls) · [Website](https://rift-rush-skybound-v45.officialtips527.workers.dev/)
 
 </div>
+
+![Pixel World gameplay, roster and outfit editor](docs/play.webp)
+
+**RIFTRUSH V45** is a pixel arena shooter for Android by Rishav Chaurasiya. Fly over a lava vent, dodge across a rooftop or vanish as Koi. Train offline or host a timed match for 2–8 friends.
+
+[Watch the MP4](https://rift-rush-skybound-v45.officialtips527.workers.dev/pixel/reel.mp4) or [play the sound effects](https://rift-rush-skybound-v45.officialtips527.workers.dev/pixel/combat.mp3). The 12-second clip uses the Kotlin game renderer with game sounds mixed in. There is no dialogue.
+
+## Install on Android
+
+1. [Download RIFTRUSH-V45.apk](https://rift-rush-skybound-v45.officialtips527.workers.dev/download?build=4518). Wait for the download to finish, then open **Files → Downloads** and tap the APK.
+2. If Android asks, select **Settings → Allow from this source** only for the trusted browser or file manager you used. Return to the installer.
+3. Choose **Install** or **Update**, then **Open**. This build updates RiftWorld 4517. Keep Play Protect on.
+4. Search Settings for **Install unknown apps**, select that same app and turn the permission off again.
+5. Select **Practice → Free for All → Start Practice**. For online matches, install 4518 on all phones.
+
+## Installation help
+
+<details><summary><b>Download incomplete or file will not open</b></summary>
+
+Check free storage and your connection. Remove only the incomplete download. Download again and wait for 4,228,362 bytes. Open the APK from Files. A ZIP, HTML page or partial file cannot install.
+
+</details>
+
+<details><summary><b>Cancelling… or no installer appears</b></summary>
+
+Open the completed APK from Files → Downloads. Check that Files is permitted to install unknown apps if you trust the source. Restart the phone and retry once. If cancellation continues, note the next message. Cancelling alone does not identify the cause.
+
+</details>
+
+<details><summary><b>App not installed or package conflicts</b></summary>
+
+Check for a newer build or a differently signed copy. Try the matching update from the original developer. Keep your installed game until you have backed up your data. Uninstalling can erase progress and settings.
+
+</details>
+
+<details><summary><b>Invalid package or incompatible device</b></summary>
+
+Confirm Android 8.0 or later. Compare the file size and SHA-256 with this page. If a fresh download still fails, send the exact error and phone model to the developer.
+
+</details>
+
+<details><summary><b>Play Protect or administrator blocked installation</b></summary>
+
+Stop and keep security checks on. Ask the developer to verify the file or contact your device administrator. Do not bypass a security warning.
+
+</details>
+
+[Android installation guidance](https://support.google.com/pixelphone/answer/7391672) · [Report a problem](mailto:chaurasiyarishav39@gmail.com) with the Android version, phone model and exact message. Hide personal details in screenshots.
 
 ## ⚡ Game features
 
@@ -50,8 +78,6 @@ Koi disappears from enemy views, radar and bot targeting for five seconds. Shots
 
 ## 🎬 Combat showcase
  
-<p align="center"><img src="docs/play.webp" width="768" alt="Practice footage with jumping, crouching and shooting"><br><em>Scripted Practice run rendered with the Kotlin desktop preview.</em></p>
-
 Every round runs for **3, 5 or 10 minutes**. Highest elimination count wins. Equal scores draw. Try Jet Arena for unlimited fuel and ammo or practice with locked sniper and shotgun kits. Duel fixes the opponent count at one. In Zombie, watch for a red warning before each burst. Zombies must face you from the front with a clear line of sight before firing. Contact alone causes no damage.
 
 **Edit Hero** saves a separate outfit for each hero. In EVO Armory, cycle Standard and EVO I–III above the preview. The selected tier applies across weapons.
@@ -147,7 +173,7 @@ Released test APK, 4228362 bytes. SHA-256
 e1de8884ea5cb2c323170ebae7307c46969f4df4c8acddce53970e67697d5958
 ```
 
-Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).
+[Jersey 10](dist45/pixel/Jersey-OFL.txt) powers the website lettering. Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).
 
 
 ---
