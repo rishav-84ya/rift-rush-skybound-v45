@@ -95,9 +95,31 @@ class GameView(val a:Main):View(a){
    Unit
   }
  }
+ // Gate the draw request, never a draw that Android has already started recording.
+ private val frames=Choreographer.getInstance()
+ private var nextFrame=0L
+ private val framePulse=object:Choreographer.FrameCallback{
+  override fun doFrame(time:Long){
+   if(!isAttachedToWindow)return
+   if(isShown&&windowVisibility==VISIBLE&&time+500000>=nextFrame){
+    val period=if(game.pref[18]==0)33333333L else 16666667L
+    nextFrame=if(time-nextFrame>=period)time+period else nextFrame+period
+    invalidate()
+   }
+   frames.postFrameCallback(this)
+  }
+ }
+ override fun onAttachedToWindow(){
+  super.onAttachedToWindow()
+  nextFrame=0L
+  frames.postFrameCallback(framePulse)
+ }
+ override fun onDetachedFromWindow(){
+  frames.removeFrameCallback(framePulse)
+  super.onDetachedFromWindow()
+ }
  override fun onDraw(c:Canvas){
   val now=System.nanoTime();val delta=if(last==0L)0.0 else (now-last)*1e-9
-  if(last!=0L&&delta<(if(game.pref[18]==0).029 else .014)){postInvalidateOnAnimation();return}
   last=now
   if(width<1||height<1)return
   scale=min(width/1136.0,height/640.0)
@@ -105,7 +127,6 @@ class GameView(val a:Main):View(a){
   ox=(width-w*scale)*.5;oy=(height-640*scale)*.5
   c.drawColor(Color.BLACK);c.save();c.translate(ox.toFloat(),oy.toFloat());c.scale(scale.toFloat(),scale.toFloat());c.clipRect(0f,0f,w.toFloat(),640f)
   art.g=c;game.step(delta);game.render(art,w,640.0);c.restore()
-  postInvalidateOnAnimation()
  }
  override fun onTouchEvent(e:MotionEvent):Boolean{
   val idx=e.actionIndex

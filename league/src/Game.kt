@@ -198,7 +198,7 @@ class Game{
   key(x,425,w*.48,65,"HEROES"){nav("heroes")}
   key(x+w*.51,425,w*.49,65,"ARMORY"){nav("armory")}
   key(x,505,w,56,"SETTINGS",false,23){nav("settings")}
-  text("ANDROID     /     45.0.0011",x,609,17,0x91a7cb)
+  text("ANDROID     /     45.0.0012",x,609,17,0x91a7cb)
   key(sw-201,23,170,50,"ARENA  0"+(map+1)+"  >",false,20){map=(map+1)%6;save()}
  }
 

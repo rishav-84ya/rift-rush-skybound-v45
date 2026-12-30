@@ -4,7 +4,7 @@
 
 # RIFTRUSH V45 · Jet League
 
-**Native Android · Kotlin · 45.0.0011 · 2–8 players**
+**Native Android · Kotlin · 45.0.0012 · 2–8 players**
 
 [Download page](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Android test APK](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [QR code](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [Server health](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
 
@@ -13,6 +13,8 @@ Created by [Rishav Chaurasiya](https://github.com/rishav-84ya)
 </div>
 
 ## Take the high ground
+ 
+<p align="center"><img src="docs/play.webp" width="768" alt="Practice footage with jumping, crouching and shooting"><br><em>Scripted Practice run rendered with the Kotlin desktop preview.</em></p>
 
 Pick **Practice** for an offline match against one to seven opponents. Choose Easy, Pro or Expert. **Multiplayer** runs solo or team matches with human players. A round ends at 5, 10 or 15 eliminations, or after five minutes.
 
@@ -43,7 +45,7 @@ The bright platform edges mark the collision surfaces. Fly through them from bel
 
 ## Play with friends
 
-Install **45.0.0011** on each Android 8.0 or newer phone. This test package uses `app.riftrush.league` and installs separately from earlier versions.
+Install **45.0.0012** on each Android 8.0 or newer phone. This build targets 30 or 60 frames per second and schedules redraws before the Android draw pass. It uses the same test signing certificate as 45.0.0011. The package uses `app.riftrush.league` and installs separately from earlier versions.
 
 1. Open Multiplayer and pick **Online** or **Hotspot** on all phones.
 2. The host selects the map, mode, goal and health, then chooses **Create room**.
@@ -66,6 +68,8 @@ bash preview.sh
 bash build.sh
 ```
 
+For an optional silent gameplay clip, install FFmpeg and run `bash preview.sh reel`. To exercise the production relay with two JVM clients, run `bash online-check.sh`. The check creates a temporary room, verifies movement, firing and crouching, then leaves.
+
 The signed output is `league/out/RIFTRUSH-V45.apk`. A new checkout generates its own test key. A locally rebuilt APK cannot update a differently signed installation. Use a persistent release key for distribution.
 
 The JVM checks exercise 105 platform landings, 4,332 aim poses, 48 eight-player simulations, touch controls, abilities and a two-client TCP loopback match. The previews use the game's draw calls with a desktop graphics adapter. Physical device performance and mobile network conditions require separate testing.
@@ -80,10 +84,10 @@ npm run check
 
 The Worker serves the direct download from `dist45/RIFTRUSH-V45.apk`. Update the digest in `storm/download.mjs` whenever the APK changes. The older server namespaces remain available for previous builds.
 
-Released test APK, 4,191,368 bytes. SHA-256
+Released test APK, 4,187,272 bytes. SHA-256
 
 ```text
-76dfdb4475e0caaa8e43e6c5b3972b49197a8f074b0724d5e4df6ee111944265
+6d2112e61dbdd359e21a5f6b5ba32dd5c8bfea2f6e8dbd5d4c86d72caf34380e
 ```
 
 Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).

@@ -6,7 +6,7 @@ mkdir -p out
 if [ "${1:-}" != pack ];then bash compile.sh mobile/*.kt;fi
 "$T/aapt2" compile --dir res -o out/resources.zip
 "$T/aapt2" link -I "$SDK" --manifest AndroidManifest.xml -A assets -0 wav -o out/base.apk out/resources.zip
-"$T/d8" --min-api 26 --release --lib "$SDK" --output out out/game.jar tools/kotlin-stdlib.jar tools/okhttp.jar tools/okio.jar tools/annotations.jar
+java -cp tools/dextool.jar com.android.tools.r8.D8 --min-api 26 --release --lib "$SDK" --output out out/game.jar tools/kotlin-stdlib.jar tools/okhttp.jar tools/okio.jar tools/annotations.jar
 (cd out; zip -q base.apk classes*.dex)
 "$T/zipalign" -f -p 4 out/base.apk out/aligned.apk
 if [ ! -f tools/test.p12 ];then

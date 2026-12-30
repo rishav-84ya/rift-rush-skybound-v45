@@ -19,3 +19,5 @@ wait
 unzip -qo platform.zip android-35/android.jar
 unzip -qo build.zip
 chmod +x android-15/{aapt*,d8,zipalign,apksigner}
+curl -fsSL --retry 2 https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.9.35/r8-8.9.35.jar -o dextool.jar
+echo '204b2fc2b0f4e888dc0ef748b58090def1bf4185068d36abbb94841dbc7107a8  dextool.jar' | sha256sum -c -
