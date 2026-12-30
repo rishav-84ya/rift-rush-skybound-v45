@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 const raw=readFileSync('worker.js','utf8')
 const site=Function('const GameRoom41={};'+raw.slice(raw.indexOf('// Landing')).replace('export default','return'))()
 const bytes=readFileSync('dist45/RIFTRUSH-V45.apk')
-assert.equal(createHash('sha256').update(bytes).digest('hex'),'597b6dac2d4d5b5d349ab4641e3fc4ba7fb29f4e9f316ea46d6875fe09e7c737')
+assert.equal(createHash('sha256').update(bytes).digest('hex'),'e1de8884ea5cb2c323170ebae7307c46969f4df4c8acddce53970e67697d5958')
 const env={ASSETS:{fetch:r=>{assert.equal(new URL(r.url||r).pathname,'/RIFTRUSH-V45.apk');return new Response(bytes)}}}
 const page=await (await site.fetch(new Request('https://example.org/'),env)).text()
 assert.equal(page.match(/href="\/download" download="RIFTRUSH-V45.apk"/g).length,3)

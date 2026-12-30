@@ -10,10 +10,10 @@ import kotlin.math.*
 
 class Surface(val activity:Activity):Art(){
  lateinit var g:Canvas
- val paint=Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+ val paint=Paint(0)
  val path=Path()
- val bg=activity.assets.open("world.png").use{BitmapFactory.decodeStream(it)}
- val fonts=listOf("Bold","BlackItalic").map{Typeface.createFromAsset(activity.assets,"BarlowCondensed-"+it+".ttf")}
+ val bg=Array(8){Bitmap.createBitmap(landscape(it),384,192,Bitmap.Config.ARGB_8888)}
+ val font=Typeface.createFromAsset(activity.assets,"Jersey.ttf")
  val dest=RectF();val src=Rect()
  override fun save(){g.save()}
  override fun restore(){g.restore()}
@@ -24,12 +24,11 @@ class Surface(val activity:Activity):Art(){
  fun color(c:Int,a:Int=255){paint.color=c or (a shl 24)}
  override fun rect(x:Number,y:Number,w:Number,h:Number,c:Int,r:Number,alpha:Int){
   color(c,alpha);val u=x.toFloat();val v=y.toFloat()
-  if(r.toFloat()==0f)g.drawRect(u,v,u+w.toFloat(),v+h.toFloat(),paint)
-  else g.drawRoundRect(u,v,u+w.toFloat(),v+h.toFloat(),r.toFloat(),r.toFloat(),paint)
+  g.drawRect(u,v,u+w.toFloat(),v+h.toFloat(),paint)
  }
- override fun dot(x:Number,y:Number,r:Number,c:Int,alpha:Int){color(c,alpha);g.drawCircle(x.toFloat(),y.toFloat(),r.toFloat(),paint)}
+ override fun dot(x:Number,y:Number,r:Number,c:Int,alpha:Int){pixelDot(x.toDouble(),y.toDouble(),r.toDouble(),c,alpha)}
  override fun line(x:Number,y:Number,u:Number,v:Number,w:Number,c:Int){
-  color(c);paint.strokeWidth=w.toFloat();paint.strokeCap=Paint.Cap.ROUND
+  color(c);paint.strokeWidth=w.toFloat();paint.strokeCap=Paint.Cap.SQUARE
   g.drawLine(x.toFloat(),y.toFloat(),u.toFloat(),v.toFloat(),paint)
  }
  override fun poly(c:Int,vararg p:Number){
@@ -38,13 +37,12 @@ class Surface(val activity:Activity):Art(){
   path.close();g.drawPath(path,paint)
  }
  override fun text(s:String,x:Number,y:Number,size:Number,c:Int,align:Int,bold:Boolean){
-  color(c);paint.typeface=fonts[if(bold)1 else 0];paint.textSize=size.toFloat()
+  color(c);paint.typeface=font;paint.textSize=size.toFloat()*1.14f;paint.textScaleX=.82f
   paint.textAlign=when(align){0->Paint.Align.LEFT;1->Paint.Align.CENTER;else->Paint.Align.RIGHT}
   g.drawText(s,x.toFloat(),y.toFloat(),paint)
  }
  override fun sky(i:Int,x:Double,y:Double,w:Double,h:Double){
-  val a=i%2*768;val b=i/2*341
-  src.set(a+2,b+3,a+766,b+339);dest.set(x.toFloat(),y.toFloat(),(x+w).toFloat(),(y+h).toFloat());g.drawBitmap(bg,src,dest,null)
+  src.set(0,0,384,192);dest.set(x.toFloat(),y.toFloat(),(x+w).toFloat(),(y+h).toFloat());paint.alpha=255;g.drawBitmap(bg[i],src,dest,paint)
  }
 }
 class Main:Activity(){

@@ -3,7 +3,7 @@ export class NativeRelay {
  peers = new Map()
  fetch(request) {
   const host = new URL(request.url).searchParams.get('role')==='host'
-  const native14=new URL(request.url).searchParams.get('nova')==='14'
+  const native14=['14','18'].includes(new URL(request.url).searchParams.get('nova'))
   const slot = host ? 0 : [1,2,3,4,5,6,7].find(i=>i<this.cap&&!this.peers.has(i))
   if (host ? this.peers.size>0 : (!this.peers.has(0)||!slot||this.locked)) return new Response('Room unavailable',{status:409})
   if(host){this.locked=false;this.cap=native14?Math.max(2,Math.min(8,Math.floor(Number(new URL(request.url).searchParams.get('cap'))||8))):8}

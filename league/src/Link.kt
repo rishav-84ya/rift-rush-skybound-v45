@@ -54,7 +54,7 @@ fun controls(id:Int,p:Pad)=pack{
 }
 fun readPad(d:DataInputStream)=with(d){Pad(num().coerceIn(-1.0,1.0),num().coerceIn(-1.0,1.0),num().coerceIn(-3.15,3.15),readBoolean(),readBoolean(),index(7),readInt())}
 private val pool by lazy{OkHttpClient.Builder().pingInterval(5,TimeUnit.SECONDS).connectTimeout(10,TimeUnit.SECONDS).build()}
-const val PORT=45814
+const val PORT=45818
 class Link(val online:Boolean,val host:Boolean,val code:String,val address:String="",val cap:Int=8){
  val inbox=ArrayBlockingQueue<Bytes>(128)
  @Volatile var error=""
@@ -71,7 +71,7 @@ class Link(val online:Boolean,val host:Boolean,val code:String,val address:Strin
   thread(isDaemon=true){
    try{
     if(online){
-     val url="wss://rift-rush-skybound-v45.officialtips527.workers.dev/v41/room/"+code+"?nova=14&role="+if(host)"host&cap=$cap" else "guest"
+     val url="wss://rift-rush-skybound-v45.officialtips527.workers.dev/v41/room/"+code+"?nova=18&role="+if(host)"host&cap=$cap" else "guest"
      val conn=pool.newWebSocket(Request.Builder().url(url).build(),object:WebSocketListener(){
       override fun onMessage(webSocket:WebSocket,bytes:ByteString){if(bytes.size() in 1..16384)post(bytes.toByteArray())}
       override fun onFailure(webSocket:WebSocket,t:Throwable,response:Response?){fail(if(response?.code()==409)"Room full or unavailable" else "Connection failed. Check internet and PIN.")}

@@ -1,7 +1,7 @@
 package rush
 import kotlin.math.*
 fun main(){
- check(zones.size==8&&heroes.size==6&&guns.size==52)
+ check(zones.size==8&&heroes.size==12&&guns.size==52)
  var total=0
  for((i,z) in zones.withIndex()){
   val m=Match(i);val p=Fighter(0,i%6,0,3)

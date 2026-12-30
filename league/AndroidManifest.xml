@@ -1,8 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.riftrush.league" android:versionCode="4515" android:versionName="45.0.0015">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.riftrush.pixelworld" android:versionCode="4518" android:versionName="45.0.0018">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.INTERNET"/>
  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
- <application android:label="RIFTRUSH V45" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:icon="@drawable/icon" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false">
+ <application android:label="RIFTRUSH WORLD" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:icon="@drawable/icon" android:allowBackup="false" android:hardwareAccelerated="true" android:usesCleartextTraffic="false">
   <activity android:name="rush.Main" android:screenOrientation="sensorLandscape" android:configChanges="keyboardHidden|orientation|screenSize" android:exported="true">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>

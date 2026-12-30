@@ -34,7 +34,7 @@ assert.equal(r.peers.size,0)
 assert.equal(open('host'),101)
 console.log('PASS League seat identity, 8 seats, binary relay, late join lock, cleanup')
 const custom=new NativeRelay()
-const join14=role=>custom.fetch({url:'https://example.org/v41/room/987654?nova=14&role='+role}).status
+const join14=role=>custom.fetch({url:'https://example.org/v41/room/987654?nova=18&role='+role}).status
 assert.equal(join14('host&cap=3'),101)
 assert.equal(join14('guest'),101)
 assert.equal(join14('guest'),101)

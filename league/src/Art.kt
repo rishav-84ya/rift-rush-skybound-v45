@@ -17,130 +17,215 @@ abstract class Art{
  abstract fun text(s:String,x:Number,y:Number,size:Number,c:Int=PAPER,align:Int=0,bold:Boolean=false)
  abstract fun clip(x:Double,y:Double,w:Double,h:Double)
  abstract fun sky(i:Int,x:Double,y:Double,w:Double,h:Double)
+ fun pixelDot(x:Double,y:Double,r:Double,c:Int,a:Int){
+  if(r<=3){rect(x-r,y-r,2*r,2*r,c,0,a);return}
+  val step=r/4
+  for(i in -4..3){val w=round(sqrt(16-(i+.5)*(i+.5)))*step;rect(x-w,y+i*step,2*w,step,c,0,a)}
+ }
  fun panel(x:Double,y:Double,w:Double,h:Double,c:Int,k:Double=10.0){
   poly(c,x+k,y,x+w,y,x+w-k,y+h,x,y+h)
  }
  fun gun(id:Int,c:Int,k:Double=0.0){
-  val g=guns[id];val l=g.len-k
-  if(id>=32){rect(2,-5,l*.48,5,INK,1);rect(3,-5,l*.32,2,c);if(id in 44..47)dot(7,6,5,INK);if(id==41)rect(5,-9,14,5,INK,2)}
-  val metal=0x657386
-  rect(-6,-3,l+6,6,INK,1)
-  rect(-4,-2,l-3,3,c)
-  if(id!=4&&id!=11){
-   poly(INK,-8,-4,-2,-2,-2,2,-9,5,-9,-2)
-   line(-7,-2,-4,-1,1.4,metal)
-   poly(INK,6,1,11,1,13,9,8,9)
-   line(9,3,10.5,7,1.8,metal)
+  val g=guns[id];val n=g.len
+  val short=n<22;val heavy=g.mag>=60
+  val steel=mix(c,0x556486,.72)
+  save();at(-k,0.0)
+  if(!short){
+   rect(-8,-3,10,5,INK);rect(-9,-3,3,7,INK);rect(-8,-2,7,2,steel);rect(-8,1,2,2,c)
   }
-  if(id==5||id==8){dot(10,5,4.8,INK);dot(10,5,2.9,metal);dot(10,5,1.1,c)}
-  if(id==2||id==8||id==6){rect(2,-7,12,4,INK,1);rect(11,-6,2,2,c)}
-  if(id==3||id==9){rect(11,0,l-11,3.8,INK);rect(11-k,1,9,2.3,0xde6135)}
-  rect(l-6,-2,7,4,INK,.5);rect(l-5,-1,4,1.2,metal)
-  for(i in 0..2)line(3+i*3,-2,2+i*3,0,.9,INK)
-  rect(-2,0,4,6,INK);rect(-4,-3,l-9,.9,PAPER)
+  rect(-2,1,5,7,INK);rect(-1,2,2,4,steel)
+  rect(2,-2,n-2,4,INK);rect(8,-1,n-9,1,PAPER)
+  val rail=n*(if(short).91 else .68)
+  rect(-3,-4,rail+4,7,INK);rect(-2,-3,rail+2,3,steel);rect(0,-4,rail-3,1,PAPER)
+  rect(0,0,rail,2,mix(c,INK,.52));rect(1,-2,6,2,c)
+  when{
+   id==48->{rect(7,-6,24,12,INK);rect(9,-5,20,9,steel);rect(11,-4,15,2,c)}
+   heavy->{rect(6,2,10,7,INK);rect(7,3,8,5,steel);for(j in 0..3)rect(7+j*2,3,1,4,brass)
+    for(j in -1..1)rect(rail,j*3-1,n-rail,2,INK)}
+   g.pellets>1->{rect(10,1,n-12,2,INK);rect(11,1,9,3,c);rect(12,1,7,1,PAPER)}
+   g.speed>=1100->{rect(3,-8,13,4,INK);rect(6,-6,5,3,INK);rect(4,-7,8,1,steel);rect(14,-8,2,3,c)}
+   !short->{rect(7,2,5,4,INK);rect(8,5,5,3,INK);rect(9,7,5,2,INK);rect(9,4,2,3,c)}
+   else->{rect(0,-6,3,2,INK);rect(n-5,-5,2,2,INK)}
+  }
+  if(id in 32..37){
+   if(id==37){rect(-6,2,7,5,INK);rect(-5,3,4,3,steel)}
+   if(id==32||id==34){rect(-8,-2,8,3,0xb96e35);rect(12,-3,8,2,0xdf9345)}
+   if(id==33||id==36){rect(1,-7,9,2,INK);rect(1,-5,2,2,steel);rect(8,-5,2,2,steel)}
+  }
+  if(id==46){for(j in -1..1)rect(rail-1,j*3-1,n-rail,1,PAPER);rect(n-7,-5,3,10,steel)}
+  rect(2,-2,3,1,PAPER);rect(3,3,4,1,steel)
+  for(j in 0..id%3+1)rect(rail-2-j*2,-3,1,3,INK)
+  rect(n-4,-2,4,5,INK);rect(n-3,-1,2,3,c)
+  restore()
  }
- fun hero(p:Fighter,t:Double,focus:Boolean=false){
-  val h=heroes[p.hero];val zombie=p.infected
-  val c=if(zombie)0x7aba52 else if(p.part(0)==0)h.suit else inks[p.part(0)]
-  val rim=mix(c,PAPER,.55);val shade=mix(c,INK,.62);val light=if(zombie)HOT else ink(p.gunId+p.evo*3)
-  val phase=if(p.ground&&!p.squat&&abs(p.vx)>5)p.stride else 0.0
-  val hip=if(p.squat)-10.0 else -20.0+abs(sin(phase))*1.5
-  val hand=p.handY-p.y
-  val neck=hand-5+sin(t*3+p.id)*.48
-  val helm=if(p.part(1)==0)p.hero else p.part(1)-1
+ fun evolve(id:Int,e:Int,t:Double,c:Int){
+  if(e==0)return
+  val len=guns[id].len;val w=len*.67
+  val a=t*(5.1+id*.067+e*.6);val beat=sin(a)
+  val hot=mix(c,PAPER,.6+.37*beat)
+  rect(1,-2,w,2,c)
+  rect(1+(a*3)%w,-3,2,4,PAPER)
+  val x=len-8
+  when(id%5){
+   0->{ // Articulated dragon jaw
+    val jaw=1+floor((beat+1)*1.55)
+    for(i in 0..e+1){
+     val u=x-i*3;val h=1+round((1+sin(a-i*.8))*e*.68)
+     rect(u-2,-4-h,2,h,c);rect(u-3,-5-h,2,2,hot);rect(u-2,-4,2,1,INK)
+    }
+    rect(x-4,-5,10,5,c);rect(x,-4,3,2,INK);rect(x+1,-4,2,1,PAPER)
+    rect(x+3,0,1,2,PAPER);rect(x+5,0,1,2,PAPER)
+    rect(x-2,2,3,jaw+1,c);rect(x,1+jaw,7,2,hot)
+   }
+   1->for(i in 0..3+e){val h=(a*2+i*2.82)%11
+    rect(3+i*2+sin(h),-2-h,2,3,if(h>7)c else hot,0,(255-17*h).toInt())}
+   2->for(i in 0..e+1){val u=3+i*4;val v=round(beat+i%2)
+    rect(u,-5+v,2,4,c);rect(u+1,-1+v,2,3,hot);rect(u+2,2+v,1,2,c)}
+   3->for(s in intArrayOf(-1,1))for(i in 0..e+2){
+    rect(x-2+i*1.6,s*(2+i*i*.23+beat),2,2,if(i==e+2)PAPER else c)}
+   else->for(i in 0..e+2){val d=(i*3+a*2)%10
+    rect(i*3+2,1+d,2,2,hot,0,255-(d*20).toInt());rect(i*3+2,1,1,d,c,0,116)}
+  }
+  if(e==3)for(i in 0..5){val u=(a*2+i*4.3)%24
+   rect(len-u-3,4*sin(a+i)-u*.36,1.3,1.3,hot,0,(250-u*8).toInt())}
+ }
+ fun hero(p:Fighter,t:Double,focus:Boolean=false,team:Int=0){
+  val id=p.hero;val g=p.gunId;val e=p.evo
+  val a=ink(g+e*3);val z=p.infected
+  val h=heroes[p.look];val suit=if(p.part(0)==0)h.suit else inks[p.part(0)]
+  val c=if(team!=0)team else if(z)0x84da52 else mix(suit,a,e*.104)
+  val deep=mix(c,INK,.62);val lit=mix(c,PAPER,.43)
+  val q=t*(5.1+g*.067+e*.6)
+  val glow=mix(a,PAPER,.43+.38*sin(q))
+  val skin=if(z)0x86ad67 else tones[if(p.part(2)>0)p.part(2)-1 else id]
+  val hair=if(p.part(1)==0)(if(p.look>=6)(id+3)%6 else id) else (p.part(1)-1)%6
+  val dark=if(p.part(7)>0)inks[p.part(7)] else roots[hair];val tip=if(e==3)mix(dark,glow,.59) else mix(dark,PAPER,.32)
+  val walk=if(p.ground&&abs(p.vx)>4)sin(p.stride) else 0.0
+  val bob=if(p.squat)abs(walk)*.8 else if(walk!=0.0)round(abs(walk)*2) else sin(t*3)*.52
+  val neck=(if(p.squat)-19 else -33)+bob
+  val belt=if(p.squat)-9.0 else -19+bob
   save();at(p.x,p.y);scale(p.dir.toDouble(),1.0)
-  if(p.ground)rect(-12,-1,25,2,INK,1,140)
-  if(p.part(5)==1||p.hero==2){
-   val tail=-17+sin(t*5)*3
-   poly(shade,-4,neck,tail,hip,-21,-4,-11,-8,-4,-4)
-   poly(c,-4,neck,tail,hip,-17,-8,-9,-15)
+  if(team!=0){
+   for(r in 1..3)rect(-8-r,neck-r,16+r*2,belt-neck+r*2+5,team,0,48)
+   rect(-8,neck,16,belt-neck+2,team)
   }
-  for(s in -1..1 step 2){
-   val foot=if(p.squat)s*9.0 else if(p.jet)s*6.0-2 else s*(3+sin(phase)*9)
-   val fy=if(p.jet)-6.0+s*2 else if(phase==0.0)-2.0 else -2-max(0.0,s*cos(phase))*6
-   val knee=foot*.5+if(p.squat)7.0 else 3+(-fy-2)*.65
-   val ky=(fy+hip)/2-1
-   val plate=if(s==1)c else shade
-   line(s*2,hip,knee,ky,7,INK);line(knee,ky,foot,fy,6,INK)
-   line(s*2,hip,knee,ky,4.7,plate)
-   poly(if(p.part(6)==0)plate else inks[p.part(6)],knee-2,ky,knee+3,ky-1,foot+2,fy,foot-2,fy)
-   line(knee,ky,knee+2,ky-1,2,rim)
-   rect(foot-3,fy-1,9,3,INK,1);rect(foot-2,fy,7,1,light)
-   if(p.jet){val end=fy+11+sin(t*35+s)*4;poly(light,foot-3,fy+2,foot,end,foot+3,fy+2);poly(PAPER,foot-1,fy+2,foot,end-4,foot+1,fy+2)}
+  if(p.ground)rect(-11,-1,24,2,INK,0,124)
+  if(p.part(5)==1||hair==3)for(i in 0..5)rect(-8-i*2,neck+2+i*2,5,10-i+sin(t*5+i),if(i%2==0)c else deep)
+  for(s in intArrayOf(-1,1)){
+   val foot=if(p.squat)round(if(s<0)-12-4*walk else 8+4*walk) else if(p.jet)s*6.0-3 else round(s*(4+walk*9))
+   val fy=if(p.squat)if(walk==0.0)0.0 else -round(max(0.0,s*cos(p.stride))*2) else if(p.jet)-6+s*3.0 else if(walk!=0.0)-round(max(0.0,s*cos(p.stride))*6) else 0.0
+   val knee=if(p.squat)if(s<0)-3.0-walk*2 else 8.0+walk*2 else round((foot+s*3)/2+2)
+   val ky=if(p.squat)if(s<0)-2.0 else -10.0 else round((belt+fy)*.5)-1
+   val boot=if(team!=0)a else if(p.part(6)>0)inks[p.part(6)] else if(s==1)c else deep
+   for(j in 0..5){
+    val f=j/5.0
+    val u=round(s*3+(knee-s*3)*f);val v=round(belt+(ky-belt)*f)
+    rect(u-3,v-2,7,5,INK);rect(u-2,v-1,5,3,if(s==1)0x384468 else 0x212949)
+    val r=round(knee+(foot-knee)*f);val y=round(ky+(fy-3-ky)*f)
+    rect(r-3,y-1,6,4,INK);rect(r-2,y,4,2,boot)
+   }
+   rect(knee-2,ky-1,5,3,deep);rect(knee,ky-1,3,1,lit)
+   rect(foot-3,fy-4,8,4,INK);rect(foot+4,fy-3,3,3,INK)
+   rect(foot-2,fy-3,6,2,boot);rect(foot+3,fy-2,3,1,glow)
+   if(p.jet){rect(foot-2,fy,4,8+sin(q*5+s)*4,a);rect(foot-1,fy,2,5,PAPER)}
   }
-  poly(INK,-8,neck,6,neck,8,hand+3,4,hip+3,-6,hip+2)
-  poly(shade,-7,neck+1,5,neck+1,3,hip,-5,hip)
-  poly(if(p.wound>0)0xb4233f else c,-6,neck+1,6,neck+1,6,hand+1,0,hand+5,-5,hand+2)
-  poly(rim,-4,neck+2,5,neck+1,1,hand+1)
-  line(-5,hip,4,hip,2,INK);rect(-2,hip-1,3,2,light)
-  val wave=sin(t*6+p.id)*3
-  poly(light,-3,neck,-13,neck+wave,-23,neck-2+wave,-18,neck+2+wave,-21,neck+5+wave,-4,neck+3)
-  save();at(0.0,neck);rotate(sin(p.aim)*.28+if(p.hit>0)-.24 else 0.0)
-  val metal=if(p.part(2)==0)c else inks[p.part(2)+2]
-  poly(INK,-7,-8,-3,-13,5,-13,9,-8,7,0,2,2,-6,-1)
-  poly(metal,-6,-8,-2,-12,5,-11,8,-7,2,-4,-5,-3)
-  poly(rim,-5,-8,-2,-11,4,-10,0,-9)
-  when(helm){
-   0->poly(c,-6,-7,-12,-15,-2,-10,3,-15,3,-9)
-   1->{rect(-8,-11,4,10,shade,1);line(-6,-8,-8,-18,1.3,light)}
-   2->poly(shade,-9,-3,-7,-12,0,-16,10,-9,-1,-9,-4,1)
-   3->for(i in 0..2)poly(light,-6+i*3,-10,-10+i*3,-17+i,-2+i*3,-11)
-   4->{poly(rim,-5,-6,-15,-11,-8,-4);poly(c,-4,-3,-12,-5,-8,-1)}
-   else->poly(light,-5,-10,-2,-17,2,-12,7,-16,5,-9)
+  rect(-7,neck,14,belt-neck+3,INK);rect(-6,neck+1,12,belt-neck-1,deep)
+  rect(-3,neck+1,9,belt-neck-3,if(p.wound>0&&team==0)HOT else c)
+  rect(-2,belt-1,5,3,brass);rect(0,belt,2,1,INK)
+  for(i in 0..6){
+   val y=neck+round(sin(q*.83-i*.71)*i*.56)-i*.4
+   rect(-8-i*3,y,4,4,a);rect(-8-i*3,y,4,1,glow)
+   if(e>0)when(g%5){
+    0->{val r=round(1+e*(1+sin(q-i*.8)));rect(-8-i*3,y-r,2,r,a);rect(-9-i*3,y-r,2,1,glow)}
+    1->rect(-9-i*3,y-2-(q*2+i*2.82)%11,2,2,glow,0,189)
+    2->rect(-8-i*3,y+round(sin(q)),1.5,4,INK)
+    3->if(i>=3)for(s in -1..1 step 2)rect(-8-i*3,y+2+s*(i-3+sin(q)),3,2,glow)
+    4->rect(-8-i*3,y+3+(i*3+q*2)%10,1.6,2.3,glow,0,207)
+   }
   }
-  poly(INK,-3,-8,9,-9,8,-4,2,-2,-3,-5)
-  val eye=if(p.hit>0)HOT else if(p.part(4)==1)ICE else light
-  if((t+p.id*.5)%3.7>.1)poly(eye,-2,-7,8,-8,6,-5,1,-4)
-  if(p.mood>0)line(1,-6,6,-6,1,PAPER)
-  poly(metal,-3,-4,2,-2,7,-4,6,0,2,1)
-  if(p.part(3)>0)line(1,-2,5,-1,1.5,if(p.part(3)==1)INK else PAPER)
-  if(p.wound>0)line(-2,-10,2,-5,1,HOT)
+  save();at(0.0,neck)
+  if(p.squat)scale(.86,.78)
+  val frame=faces[hair]
+  for((j,row) in frame.withIndex()){
+   var i=0
+   while(i<row.length){
+    val start=i;val ch=row[i++];while(i<row.length&&row[i]==ch)i++
+    if(ch!='.')rect(start-9,j-17,i-start,1.05,when(ch){'h'->dark;'t'->tip;'s'->skin;'b'->mix(skin,INK,.32);'c'->c;'a'->glow;else->INK})
+   }
+  }
+  when(hair){
+   0->{rect(-7,-10,2,6,INK);rect(-8,-8,4,4,suit);rect(-7,-7,2,2,glow)}
+   1->{rect(-9,-11,16,2,deep);rect(-8,-11,13,1,a);rect(-8,-8,4,5,INK);rect(-7,-7,2,3,brass)}
+   2->{rect(-10,-11,3,11,deep);rect(-9,-12,2,9,c);rect(-7,-13,2,3,lit)}
+   3->{rect(-10,-15,3,9,dark);rect(-12,-12,3,9+round(sin(q)*2),dark);rect(-12,-11,2,6,tip)}
+   4->{rect(-8,-8,4,3,a);rect(-10,-11,2,5,suit);rect(-12,-13,2,4,glow)}
+   5->{rect(-11,-9,4,2,a);rect(-13,-8,3,2,a);rect(-4,-8,2,4,deep)}
+  }
+  if(p.look>=6)when(id){
+   0->{rect(-8,-17,3,8,c);rect(-10,-18,3,4,glow);rect(4,-17,3,5,c)}
+   1->{rect(-7,-16,15,6,suit);rect(-6,-14,16,2,PAPER);rect(-9,-11,7,6,INK);rect(-8,-10,5,4,glow)}
+   2->{rect(-6,-16,12,4,c);rect(-2,-20,2,5,deep);rect(-5,-20,4,2,LIME);rect(0,-19,4,2,LIME)}
+   3->{rect(-9,-14,5,9,ICE);rect(-12,-16,3,6,lit);rect(-8,-10,3,3,INK)}
+   4->{rect(-9,-12,4,10,PAPER);rect(-7,-16,13,5,PAPER);rect(-5,-14,9,2,ICE)}
+   5->{rect(-10,-14,20,4,c);rect(-6,-18,10,5,deep);rect(-5,-18,8,1,glow)}
+  }
+  val angry=p.hit>0||p.flash>0||p.part(8)==1
+  val laugh=p.mood>0||p.part(8)==2
+  val blink=(t+p.id*.411)%3.1<.13||laugh
+  for(x in intArrayOf(0,6)){
+   rect(x,-8,3,1,INK)
+   if(!blink){rect(x,-7,3,3,PAPER);rect(x+1,-7,2,3,INK);rect(x+1,-7,1,1,if(e>0)glow else PAPER)}
+  }
+  if(angry){rect(-1,-9,2,1,INK);rect(2,-8,1,2,INK);rect(6,-8,1,2,INK);rect(8,-9,2,1,INK)}
+  if(p.part(4)>0){rect(-1,-8,11,4,INK);rect(0,-7,9,2,glow)}
+  rect(3,-3,4,1,INK)
+  if(laugh){rect(2,-4,6,if(sin(t*19)>0)4 else 3,INK);rect(3,-4,4,1,PAPER);rect(4,-2,2,1,HOT)}
+  else if(angry){rect(2,-2,1,1,INK);rect(6,-2,1,1,INK)}
+  else if(focus&&sin(t)>0){rect(4,-2,2,1,PAPER);rect(4,-1,2,1,INK)}
+  if(hair==2){rect(-3,-4,12,5,deep);rect(0,-3,7,1,a)}
+  if(p.part(3)>0)rect(1,-4,7,1,if(p.part(3)==1)dark else PAPER)
+  if(p.wound>0)rect(-1,-4,2,2,HOT)
+  rect(-6,0,13,3,a);rect(-5,0,10,1,glow)
   restore()
-  val angle=atan2(sin(p.aim),abs(cos(p.aim)))+sin(p.lift*7.14)*.75+if(p.reload>0).45*abs(sin(p.reload*2.72)) else 0.0
-  val reach=min(12.0,p.gun.len*.46)
-  val grip=3+reach*cos(angle)-3*sin(angle);val gy=hand+reach*sin(angle)+3*cos(angle)
-  line(3,neck+2,grip,gy,5,INK);line(3,neck+2,grip,gy,3,shade)
-  save();at(3.0,hand);rotate(angle)
-  gun(p.gunId,light,p.kick);evolve(p.gunId,p.evo,t,light)
-  rect(reach-2,1,5,4,INK,1);line(reach-1,2,reach+1,2,1.5,rim)
-  if(p.flash>0){val x=p.gun.len-p.kick;dot(x,0,9,light,85);poly(light,x,-2,x+7,-5,x+5,-1,x+16,0,x+5,2,x+6,5,x,2);poly(PAPER,x,-2,x+10,0,x,2)}
+  val angle=atan2(sin(p.aim),abs(cos(p.aim)))+sin(p.lift*7.14)*.75+if(p.reload>0).58*abs(sin(p.reload*2.72)) else 0.0
+  val pivot=p.handY-p.y
+  val reach=min(13.0,p.gun.len*.47)
+  line(2,neck+4,3+reach*cos(angle),pivot+reach*sin(angle),5,deep)
+  save();at(3.0,pivot);rotate(angle)
+  gun(g,a,p.kick);save();at(-p.kick,0.0);evolve(g,e,t,a);restore()
+  rect(reach-2,1,5,4,INK);rect(reach-1,1,3,2,skin)
+  if(p.flash>0){val x=p.gun.len-p.kick;rect(x,-2,9,4,a);rect(x+2,-5,3,10,glow);rect(x,-1,14,2,PAPER)}
   restore()
-  val palm=3-3*sin(angle);val y=hand+3*cos(angle)
-  val elbow=-7+sin(angle)*4
-  line(-5,neck+3,elbow,y+3,6,INK);line(elbow,y+3,palm,y,6,INK)
-  line(-5,neck+3,elbow,y+3,4,shade);line(elbow,y+3,palm,y,3.6,c)
-  poly(c,-9,neck+4,-6,neck,-2,neck+1,-2,neck+5,-7,neck+7)
-  line(-7,neck+2,-3,neck+1,1.3,rim);dot(palm,y,2.6,INK);dot(palm,y,1.3,light)
+  val px=3-3*sin(angle);val py=pivot+3*cos(angle)
+  rect(-9,neck+2,7,7,INK);rect(-8,neck+3,5,5,if(team!=0)team else suit);rect(-8,neck+3,4,2,glow)
+  line(-6,neck+7,px,py,6,INK);line(-6,neck+7,px,py,3,deep)
+  rect(px-2,py-2,5,5,INK);rect(px-1,py-1,3,3,skin)
   restore()
  }
  fun deck(z:Zone,b:Platform,t:Double){
   val x=b.x;val y=b.y;val e=b.end;val w=e-x;val c=z.tint
-  val rock=z.key in listOf(1,2,4)
-  poly(INK,x,y,x+9,y+23,e-9,y+23,e,y)
-  rect(x+4,y+4,w-8,13,z.base)
-  var i=x+11
-  while(i<e-27){
-   if(rock){
-    val d=25+10*sin(i*.15)
-    poly(INK,i-6,y+11,i+5,y+d,i+22,y+d-2,i+32,y+13)
-    poly(z.base,i-4,y+11,i+6,y+d-3,i+20,y+d-5,i+27,y+13)
-    poly(mix(INK,z.base,.47),i-3,y+12,i+6,y+d-3,i+12,y+12)
-    if(z.key==4)poly(ICE,i,y+14,i+4,y+d+5,i+8,y+14)
-    if(z.key==2){val sway=sin(t*2+i)*4;line(i,y+14,i+sway,y+d+19,2,0x285444);poly(0x83b933,i+sway,y+d,i+9,y+d-3,i+sway,y+d+6)}
-   }else{
-    line(i,y+17,i+9,y+4,4,INK);line(i+9,y+4,i+19,y+17,4,INK)
-    rect(i+18,y+11,7,2,if(sin(i+t*3)>-.35)c else INK)
+  rect(x,y,w,15,INK);rect(x+3,y+4,w-6,9,z.base)
+  var j=0
+  while(x+24*j+24<=e){
+   val u=x+24*j;val d=4+(j*37+z.key*11)%12
+   rect(u+2,y+10,21,d+6,INK);rect(u+4,y+9,17,d+4,z.base)
+   rect(u+3,y+6,9,3,mix(z.base,PAPER,.29))
+   rect(u+14,y+10,6,d,mix(z.base,INK,.42))
+   when(z.key){
+    0,2->{rect(u+2,y+3,15,3,0x61b853);rect(u+7,y+4,5,d/2,0x338d56)
+     if(z.key==2){val r=round(sin(t*2+j)*2);rect(u+9,y+16,2,d+19,0x208452);rect(u+7+r,y+d+28,7,5,LIME)}}
+    1,4->{rect(u+8,y+12,6,d+9,c);rect(u+10,y+19,2,d+8,if(z.key==4)PAPER else HOT)}
+    else->{rect(u+7,y+10,9,5,INK);rect(u+8,y+11,7,2,if(sin(j+t*3)>0)c else 0x376183)}
    }
-   i+=32
+   j++
   }
-  rect(x,y,w,6,INK);rect(x+1,y,w-2,3,c);rect(x+2,y,w-4,1,PAPER)
-  for(j in listOf(x+4,e-12))rect(j,y+5,8,9,INK,2)
+  rect(x,y,w,4,c);rect(x,y,w,1,PAPER)
  }
  fun liveSky(i:Int,x:Double,y:Double,w:Double,h:Double,t:Double){
   save();clip(x,y,w,h)
-  sky(i%6,x-w*.03+w*.019*sin(t*.39),y-h*.02,w*1.06,h*1.04)
+  sky(i,x-w*.03+w*.019*sin(t*.39),y-h*.02,w*1.06,h*1.04)
   at(x,y);scale(w/768,h/341)
-  if(i>=6)rect(0,0,768,341,if(i==6)0x035071 else 0x48158c,0,158)
+
   when(i){
    0,6->for(j in 0..99){
     val u=(j*128.3+26*t)%768;val v=219+j*43%121+sin(j+t*3)*2
@@ -158,7 +243,7 @@ abstract class Art{
   restore()
  }
  fun backdrop(map:Int,w:Double,h:Double,t:Double,x:Double=0.0,y:Double=0.0,detail:Boolean=true){
-  if(detail)liveSky(map,-w*.16*x,-h*.12*y,w*1.16,h*1.12,t) else sky(map%6,0.0,0.0,w,h)
+  if(detail)liveSky(map,-w*.16*x,-h*.12*y,w*1.16,h*1.12,t) else sky(map,0.0,0.0,w,h)
   rect(0,0,w,h,INK,0,65)
   if(detail)for(i in 1..52){
    val a=(i*193+t*(if(map==1)24 else 13))%w
@@ -238,14 +323,15 @@ abstract class Art{
   m.racks.forEachIndexed{j,r->
    val n=m.loot(j)
    save();at(r.mid,r.y-13+sin(t*4+j)*3);scale(.77,.77)
-   dot(6,0,21,INK,142);gun(n,ink(n));restore()
-   line(r.mid-14,r.y-3,r.mid+20,r.y-3,2,ink(n))
+   dot(6,0,21,INK,142);gun(n,ink(n+me.evo*3));evolve(n,me.evo,t,ink(n+me.evo*3));restore()
+   line(r.mid-14,r.y-3,r.mid+20,r.y-3,2,ink(n+me.evo*3))
   }
-  for(p in m.people)if(p.hp>0){
-   val c=if(p==me)LIME else if(p.side==me.side)ICE else HOT
+  for(p in m.people)if(p.hp>0&&(!p.cloaked||p.side==me.side)){
+   val c=if(p.side==me.side)0x38ff81 else 0xff394a
    val y=p.y-p.height-18
    if(p.shield>0)dot(p.x,p.y-22,34,ICE,58)
-   hero(p,t)
+   hero(p,t,false,c)
+   if(p.cloaked)text("CLOAK",p.x,p.y+16,16,ICE,1,true)
    if(p.infected&&p.warning>0){
     text("!",p.x+29,y,28,HOT,1,true)
     for(j in 1..6)dot(p.x+j*13*cos(p.aim),p.handY+j*13*sin(p.aim),1.7,HOT)
@@ -259,10 +345,10 @@ abstract class Art{
    }
    rect(p.x-21,y,42,6,INK,2);rect(p.x-20,y+1,40.0*p.hp/m.health,4,c,1)
    if(p==me)poly(c,p.x-6,y-12,p.x+6,y-12,p.x,y-4)
-   else {rect(p.x-37,y-16,74,15,INK,2,196);text((if(p.infected)"ZED" else heroes[p.hero].name.uppercase())+" "+(p.id+1),p.x,y-4,13,PAPER,1)}
+   else {rect(p.x-37,y-16,74,15,INK,2,196);text((if(p.infected)"ZED" else heroes[p.look].name.uppercase())+" "+(p.id+1),p.x,y-4,13,PAPER,1)}
   }
   for(b in m.shots)if(b.frag){dot(b.x,b.y,7,INK);dot(b.x,b.y,4,HOT)}
-  else {line(b.x,b.y,b.x-b.vx*.025,b.y-b.vy*.025,3,ink(b.hue));dot(b.x,b.y,2,PAPER)}
+  else {for(j in 1..5)rect(b.x-b.vx*j*.005-1,b.y-b.vy*j*.005-1,4,3,ink(b.hue),0,255-j*35);rect(b.x-2,b.y-2,4,4,PAPER)}
   for(b in m.bursts){
    if(b.n>=4){val r=b.age*155;for(i in 0..11){
     val angle=i*PI/6+b.age*b.n;val z=sin(angle)*r
@@ -277,31 +363,15 @@ abstract class Art{
  }
 }
 
+private const val brass=0xffac53
+private val roots=intArrayOf(0x52367a,0x1c5d72,0x594336,0xbe3558,0xc1d9ff,0xb44826)
+private val tones=intArrayOf(0xffbc81,0xb57146,0x98553b,0xffcca0,0xe29a68,0xffae79)
 val themes=listOf("DRAGON","EMBER","TIGER","OX","CRIMSON")
-fun Art.evolve(id:Int,e:Int,t:Double,c:Int){
- if(e==0)return
- val length=guns[id].len
- val count=3+id%4
- val beat=sin(t*(4+id*.08)+e)
- when(id%5){
-  0->for(j in 0..4){val y=-4-sin(j+t*5);poly(c,4+j*3,y,2+j*3,y-e-2,7+j*3,y)}
-  1->for(j in 1..5){val h=(j*3+t*10)%8;dot(5+j*2+beat,-3-h,1.2,0xff8239,(255-h*29).toInt())}
-  2->for(j in 0..3)poly(INK,j*4+3,-4,j*4+5,-4,j*4+4+beat,2)
-  3->for(q in listOf(-1,1))poly(c,6,0,1,q*4,-3,q*(6+beat),2,q*2)
-  4->for(j in 0..3)dot(j*4+3,2+(t*6+j*2)%6,1.2,0xcf1837)
- }
- for(layer in 0..1)for(i in 0 until count){
-  val angle=t*(1.6+id*.061+e*.7)*(if(e==2)-1 else 1)+i*2*PI/count
-  val z=sin(angle)
-  if((z>0)!=(layer==1))continue
-  val radius=3+e+sin(t*5+i)*.65
-  val k=55/(55-radius*z)
-  val y=cos(angle)*radius*k
-  val x=length*(.52+.07*sin(t*3+i)) 
-  val edge=cos(angle+.55)*radius*k
-  val color=mix(c,if(layer==1)PAPER else INK,.25+.22*z)
-  poly(color,x-6*k,y,x+4*k,edge,x+7*k,edge+1,x-4*k,y+1.4)
-  if(e>1)poly(c,x-5*k,y,x-10*k,y*1.42,x-1,y*.8)
-  if(e==3)dot(x+7*k,edge,k,PAPER)
- }
-}
+private val faces=listOf(
+ listOf("...##....##...##...","...#t####tt###h#...","..##httthhhhht##...",".#htthhhhhhhhhtth#.","..#hhhhhhtthhhhh#..","###hhhhtthhhhhht##.","..#hhhhhhh#hhhhh#..",".#hhhhhh#ss#hh#ss#.","..#hhh#bsssssssss#."),
+ listOf(".......######......",".....##tttttt##....","....#hhhhhhhhhh#...","...#htttthhhhhh#...","..#hhhhhhtttttth#..","..#ccccccccccccc#..",".##aaaaaaaaaaaaaa##","..#hhhbbbbbbbbbb##.","..#hhhsssssssssss#."),
+ listOf(".........###.......",".......##hth##.....",".....##hhhtthh##...","....#hhhhtthhhhh#..","...#hhttthhhhhhhh#.","..#hthhh######hhh#.","..#thh##bbbbbb##h#.",".#hhh#hbssssssssh#.",".#hh#hbssssssssss#."),
+ listOf("..####...#####.....",".#ttth###ttthh##...","#thhhhhhhhtthhhh#..","#hh###hhtthhhhhhh#.","#h#.#hhtthhhhtthh#.","#h#.#hhhhhhhtthhh#.","#h##hhhhttthhh#hh#.","#h##hhhhhhhh#bs#h#.","#h##hhhhh#bssssss#."),
+ listOf(".....##......##....","...##tt##..##ht#...","..#thhhht##hht#....",".#hhtthhhhtthhh##..","..#hhttthttthhhh#..","...#hhhtttthhht##..","..#hhhhhhhtthh#h#..",".#hhhhhh#hh#bbssh#.","..#hhh#sb#bssssss#."),
+ listOf("........####.......","......##ttth#......",".....#htthhhh##....","....#hhhhhhtthh#...","....#hhtthhhhhhh#..","...#hhhtthhhhtth#..","..##hhhhhhhhhhhhh#.","..#cccccccccccccc#.","..#aaaaaaaaaaaaaa#.")
+).map{it+listOf("..#hhh#bsssssssss#.","..#haa#bsssssssss#.","..#haa#bsssssssss#.","...#hh#bsssssssss#.","....##bbsssssssss#.",".....##bbsssssss#..","......##bbbbbbb#...","........#######....")}
