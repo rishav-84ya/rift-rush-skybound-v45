@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="dist45/league.webp" width="100%" alt="Jet League home screen with Kestrel above Skybreak">
+<img src="dist45/league.webp" width="100%" alt="Jet League home screen with Lynx above Skybreak">
 
 # RIFTRUSH V45 · Jet League
 
-**Native Android · Kotlin · 45.0.0014 · 2–8 players**
+**Native Android · Kotlin · 45.0.0015 · 2–8 players**
 
 [Download page](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Android test APK](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [QR code](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [Server health](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
 
@@ -16,9 +16,9 @@ Created by [Rishav Chaurasiya](https://github.com/rishav-84ya)
  
 <p align="center"><img src="docs/play.webp" width="768" alt="Practice footage with jumping, crouching and shooting"><br><em>Scripted Practice run rendered with the Kotlin desktop preview.</em></p>
 
-Every round runs for **3, 5 or 10 minutes**. Highest elimination count wins. Equal scores draw. Choose Free for All, Team Battle, Gun Ladder, Duel or Zombie in Practice. Duel fixes the opponent count at one. Zombie puts every opponent on the same melee team.
+Every round runs for **3, 5 or 10 minutes**. Highest elimination count wins. Equal scores draw. Choose Free for All, Team Battle, Gun Ladder, Duel or Zombie in Practice. Duel fixes the opponent count at one. In Zombie, watch for a red warning before each burst. Zombies must face you from the front with a clear line of sight before firing. Contact alone causes no damage.
 
-**Hero Lab** saves a separate outfit for each hero. In the Armory, cycle Standard and EVO I–III above the preview. The selected tier applies across weapons.
+**Edit Suit** saves a separate outfit for each hero. In Weapon Inventory, cycle Standard and EVO I–III above the preview. The selected tier applies across weapons.
 
 **Edit Controls** on the pause screen lets you drag a control, resize it, change its panel opacity or hide it. Cycle through the labels to recover hidden controls. Only the host can extend a multiplayer timer.
 
@@ -45,12 +45,16 @@ The bright platform edges mark the collision surfaces. Fly through them from bel
 
 ## Pick a loadout
  
+Use **Pin to top** to keep favorite guns on the first pages. Open **Bag** during a match to see ammunition, reload, take a nearby weapon or switch slots. Practice pauses while the bag is open. Online matches continue.
+
+![In-match weapon inventory](docs/bag.webp)
+ 
 ![Hero Lab](docs/studio.webp)
 
 | Heroes | Armory |
 | --- | --- |
 | ![Six selectable miniature heroes](docs/heroes.webp) | ![Primary and spare selection](docs/armory.webp) |
-| Kestrel dashes, Vector shields, Spore heals, Quasar boosts fire rate, Glint refuels and Comet rearms. | Choose two of 52 guns. Fire one at a time. Swapping preserves the spare magazine. |
+| Lynx dashes, Atlas shields, Wraith heals, Solar boosts fire rate, Zephyr refuels and Onyx rearms. | Choose two of 52 guns. Fire one at a time. Swapping preserves the spare magazine. |
 
 - **Left stick** runs and flies. Use Crouch to lower your profile without dropping to the next platform.
 - **Right stick** aims in any direction and fires. Settings offers 9%, 16% and 30% activation thresholds.
@@ -59,7 +63,7 @@ The bright platform edges mark the collision surfaces. Fly through them from bel
 
 ## Play with friends
 
-Install **45.0.0014** on each Android 8.0 or newer phone. This build targets 30 or 60 frames per second and schedules redraws before the Android draw pass. It uses the same test signing certificate as 45.0.0011. The package uses `app.riftrush.league` and installs separately from earlier versions.
+Install **45.0.0015** on each Android 8.0 or newer phone. This build targets 30 or 60 frames per second and schedules redraws before the Android draw pass. It uses the same test signing certificate as 45.0.0011. The package uses `app.riftrush.league` and installs separately from earlier versions.
 
 1. Open Multiplayer and pick **Online** or **Hotspot** on all phones.
 2. The host selects the map, mode, time and room rules, then chooses **Host room**.
@@ -98,10 +102,10 @@ npm run check
 
 The Worker serves the direct download from `dist45/RIFTRUSH-V45.apk`. Update the digest in `storm/download.mjs` whenever the APK changes. The older server namespaces remain available for previous builds.
 
-Released test APK, 4,207,752 bytes. SHA-256
+Released test APK, 4203656 bytes. SHA-256
 
 ```text
-f14136c3742da2ca447a90ca66a51143bf41071f69b62694e899b9fe2f7b7c1f
+597b6dac2d4d5b5d349ab4641e3fc4ba7fb29f4e9f316ea46d6875fe09e7c737
 ```
 
 Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).

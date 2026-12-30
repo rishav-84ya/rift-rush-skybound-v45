@@ -40,101 +40,79 @@ abstract class Art{
   rect(-2,0,4,6,INK);rect(-4,-3,l-9,.9,PAPER)
  }
  fun hero(p:Fighter,t:Double,focus:Boolean=false){
-  val h=heroes[p.hero];val c=if(p.part(0)==0)h.suit else inks[p.part(0)];val a=ink(p.gunId+p.evo*3);val deep=mix(c,INK,.54);val shine=mix(c,PAPER,.55)
-  val f=p.dir;val walk=if(p.ground&&abs(p.vx)>8&&!p.squat)sin(p.stride) else 0.0
-  val low=p.squat;val hip=if(low)-10.0 else -21.0
-  save();at(p.x,p.y);scale(f.toDouble(),1.0)
-  val top=if(low)-20.0 else -33.0
-  if(p.ground&&!focus)rect(-14,-1,29,3,INK,1.5,125)
-  if(p.part(5)==1||p.part(5)==0&&p.hero==3){
-   val tail=-16+sin(t*6)*5
-   poly(deep,-6,top,-14,top+3,tail-8,-3,-11,-8,-2,-4)
-   poly(c,-8,top,-12,top+4,tail,-7,-9,-14)
+  val h=heroes[p.hero];val zombie=p.infected
+  val c=if(zombie)0x7aba52 else if(p.part(0)==0)h.suit else inks[p.part(0)]
+  val rim=mix(c,PAPER,.55);val shade=mix(c,INK,.62);val light=if(zombie)HOT else ink(p.gunId+p.evo*3)
+  val phase=if(p.ground&&!p.squat&&abs(p.vx)>5)p.stride else 0.0
+  val hip=if(p.squat)-10.0 else -20.0+abs(sin(phase))*1.5
+  val hand=p.handY-p.y
+  val neck=hand-5+sin(t*3+p.id)*.48
+  val helm=if(p.part(1)==0)p.hero else p.part(1)-1
+  save();at(p.x,p.y);scale(p.dir.toDouble(),1.0)
+  if(p.ground)rect(-12,-1,25,2,INK,1,140)
+  if(p.part(5)==1||p.hero==2){
+   val tail=-17+sin(t*5)*3
+   poly(shade,-4,neck,tail,hip,-21,-4,-11,-8,-4,-4)
+   poly(c,-4,neck,tail,hip,-17,-8,-9,-15)
   }
-  val wave=sin(t*5+p.id)*2.2
-  // Scarf and energy mantle follow the same neck pivot.
-  poly(INK,-4,top,-16,top+1,-24,top-3+wave,-31,top+3+wave,-25,top+3+wave,-29,top+8+wave,-16,top+6,-4,top+8)
-  poly(a,-4,top+1,-16,top+2,-24,top-1+wave,-28,top+2+wave,-20,top+2+wave,-24,top+6+wave,-16,top+5,-4,top+6)
-  for(s in intArrayOf(-1,1)){
-   val u=if(low)if(s==1)8.0 else -10.0 else s*(4+walk*9)
-   val v=if(p.jet)if(s==1)-6.0 else -1.0 else -max(0.0,s*cos(p.stride))*min(1.0,abs(p.vx)/50)*8
-   val knee=if(low)if(s==1)9.0 else -2.0 else u*.6+3+abs(walk)*2
-   val ky=if(low)if(s==1)-9.0 else -3.5 else (hip+v)*.5-1
-   if(p.jet){
-    val e=9+4*sin(41*t+3*s)
-    poly(a,u-3,v,u+3,v,u-1,v+e);poly(PAPER,u-2,v,u+2,v,u-1,v+e*.65)
-   }
-   line(2*s,hip,knee,ky,8,INK);line(2*s,hip,knee,ky,5,if(s==1)deep else 0x27324a)
-   line(knee,ky,u,v-3,7.5,INK);line(knee,ky,u,v-3,5,if(p.part(6)>0)inks[p.part(6)] else if(s==1)c else deep)
-   dot(knee,ky,3.6,INK);dot(knee,ky,2.45,if(s==1)shine else c)
-   rect(u-3,v-5,9,5,INK,1.2);rect(u-1,v-4,5,2,c,1);rect(u-2,v-1.4,7,.8,a)
+  for(s in -1..1 step 2){
+   val foot=if(p.squat)s*9.0 else if(p.jet)s*6.0-2 else s*(3+sin(phase)*9)
+   val fy=if(p.jet)-6.0+s*2 else if(phase==0.0)-2.0 else -2-max(0.0,s*cos(phase))*6
+   val knee=foot*.5+if(p.squat)7.0 else 3+(-fy-2)*.65
+   val ky=(fy+hip)/2-1
+   val plate=if(s==1)c else shade
+   line(s*2,hip,knee,ky,7,INK);line(knee,ky,foot,fy,6,INK)
+   line(s*2,hip,knee,ky,4.7,plate)
+   poly(if(p.part(6)==0)plate else inks[p.part(6)],knee-2,ky,knee+3,ky-1,foot+2,fy,foot-2,fy)
+   line(knee,ky,knee+2,ky-1,2,rim)
+   rect(foot-3,fy-1,9,3,INK,1);rect(foot-2,fy,7,1,light)
+   if(p.jet){val end=fy+11+sin(t*35+s)*4;poly(light,foot-3,fy+2,foot,end,foot+3,fy+2);poly(PAPER,foot-1,fy+2,foot,end-4,foot+1,fy+2)}
   }
-  save();at(0.0,top)
-  poly(INK,-8,-1,6,-1,9,4,5,14,-6,14,-10,4)
-  poly(deep,-7,0,5,0,7,4,4,12,-5,12,-8,4)
-  poly(c,-7,1,6,0,6,5,0,9,-6,5);poly(a,-6,2,0,4,7,1,1,7)
-  if(p.hero%2==0){poly(INK,-6,0,-1,9,-1,12,-7,9);line(-6,2,-2,8,1.6,shine)}
-  else {rect(-5,6,10,3,deep);line(0,3,0,10,1,shine)}
-  rect(-6,10,12,3,INK);rect(-1,10,4,2,a)
-  at(0.0,sin(t*4)*.42)
-  when(p.hero){
-   0->{poly(INK,-6,-8,-12,-18,0,-13,6,-17,5,-8);poly(a,-5,-10,-9,-15,1,-11,5,-15,4,-9)}
-   1->{rect(-10,-16,5,15,INK,2);rect(-9,-15,2,10,a);rect(-1,-15,8,4,c)}
-   2->{line(-4,-8,-8,-16,2,INK);dot(-8,-16,2,a);line(3,-8,7,-16,2,INK);dot(7,-16,2,a)}
-   3->{poly(a,-7,1,-13,-14,-4,-10,2,-19,5,-10,11,-12,7,-3)}
-   4->{poly(INK,-7,-4,-11,-17,-1,-11,5,-18,7,-6);poly(ICE,-6,-7,-9,-14,-2,-9,4,-15,5,-8)}
-   5->{poly(HOT,-7,-4,-16,-7,-11,-10,-17,-14,-6,-13,0,-19,4,-9);poly(a,-6,-8,-12,-12,0,-11,0,-16,4,-9)}
+  poly(INK,-8,neck,6,neck,8,hand+3,4,hip+3,-6,hip+2)
+  poly(shade,-7,neck+1,5,neck+1,3,hip,-5,hip)
+  poly(if(p.wound>0)0xb4233f else c,-6,neck+1,6,neck+1,6,hand+1,0,hand+5,-5,hand+2)
+  poly(rim,-4,neck+2,5,neck+1,1,hand+1)
+  line(-5,hip,4,hip,2,INK);rect(-2,hip-1,3,2,light)
+  val wave=sin(t*6+p.id)*3
+  poly(light,-3,neck,-13,neck+wave,-23,neck-2+wave,-18,neck+2+wave,-21,neck+5+wave,-4,neck+3)
+  save();at(0.0,neck);rotate(sin(p.aim)*.28+if(p.hit>0)-.24 else 0.0)
+  val metal=if(p.part(2)==0)c else inks[p.part(2)+2]
+  poly(INK,-7,-8,-3,-13,5,-13,9,-8,7,0,2,2,-6,-1)
+  poly(metal,-6,-8,-2,-12,5,-11,8,-7,2,-4,-5,-3)
+  poly(rim,-5,-8,-2,-11,4,-10,0,-9)
+  when(helm){
+   0->poly(c,-6,-7,-12,-15,-2,-10,3,-15,3,-9)
+   1->{rect(-8,-11,4,10,shade,1);line(-6,-8,-8,-18,1.3,light)}
+   2->poly(shade,-9,-3,-7,-12,0,-16,10,-9,-1,-9,-4,1)
+   3->for(i in 0..2)poly(light,-6+i*3,-10,-10+i*3,-17+i,-2+i*3,-11)
+   4->{poly(rim,-5,-6,-15,-11,-8,-4);poly(c,-4,-3,-12,-5,-8,-1)}
+   else->poly(light,-5,-10,-2,-17,2,-12,7,-16,5,-9)
   }
-  val face=if(p.part(2)>0)listOf(0xffdaae,0xda9764,0x834735)[(p.part(2)-1)%3] else listOf(0xffbd83,0xb8754e,0xe99b65,0xffc299,0x975433,0xffb375)[p.hero]
-  val hair=listOf(0x341c29,0x151630,0x593125,0x431551,0xece8ed,0x81331e)[p.hero]
-  val blink=(t+p.hero*.63)%3.2<.12||p.hit>0
-  val happy=p.mood>0||p.part(4)==1&&p.hit<=0||focus&&p.part(4)==0&&sin(t*1.2)>0
-  rect(-8,-14,19,17,INK,6)
-  rect(-6,-12,16,14,face,5)
-  if(p.part(1)==1||p.part(1)==0&&p.hero%2==0){
-   poly(hair,-8,-4,-11,-14,-6,-12,-7,-17,1,-14,9,-17,11,-12,6,-9,1,-11,-4,-7,-5,-3)
-   line(-7,-12,6,-12,2,c)
-  }else{
-   poly(c,-9,-5,-9,-12,-4,-16,6,-16,12,-10,0,-10,-5,-6)
-   line(-8,-11,9,-11,2,shine)
-  }
-  for(i in 0..1){
-   val x=if(i==0)0 else 7
-   if(!blink){rect(x-2,-8,4,4,PAPER,1);dot(x+.55,-6,1.44,INK);dot(x+1,-6.6,.45,PAPER)}
-   else line(x-1,-5,x+1,-5,1.1,INK)
-   line(x-2,-9-(if(p.flash>0)1 else 0),x+1,-9,1.1,INK)
-  }
-  dot(-6,-5,3,INK);dot(-6,-5,2,a)
-  if(p.part(3)==1||p.part(3)==0&&(p.hero==1||p.hero==5)){line(4,-3,0,-2,2,hair);line(4,-3,8,-2,2,hair)}
-  if(happy){poly(INK,0,-2,8,-2,5,1,3,1);line(2,-1,6,-1,1,PAPER)}
-  else if(p.jet||blink)dot(4,-1,1.4,INK) else line(2,0,6,-.6,1,INK)
-  if(p.part(1)==3){rect(-4,-9,13,6,INK,2);line(-2,-7,7,-6,2,ICE)}
-  if(p.part(1)==4){poly(a,-9,-10,-12,-21,-3,-14,1,-20,5,-14,11,-20,9,-11)}
-  if(p.wound>0){dot(-1,-3,1.3,0xb91b38);dot(3,6,3,0xb91b38);dot(0,8,1.6,0x980e28)}
-  if(p.hero==3||p.hero==2)line(-9,-9,-15,-2,4,hair)
+  poly(INK,-3,-8,9,-9,8,-4,2,-2,-3,-5)
+  val eye=if(p.hit>0)HOT else if(p.part(4)==1)ICE else light
+  if((t+p.id*.5)%3.7>.1)poly(eye,-2,-7,8,-8,6,-5,1,-4)
+  if(p.mood>0)line(1,-6,6,-6,1,PAPER)
+  poly(metal,-3,-4,2,-2,7,-4,6,0,2,1)
+  if(p.part(3)>0)line(1,-2,5,-1,1.5,if(p.part(3)==1)INK else PAPER)
+  if(p.wound>0)line(-2,-10,2,-5,1,HOT)
   restore()
-  val aim=atan2(sin(p.aim),abs(cos(p.aim)))
-  val pivot=p.handY-p.y
-  val angle=aim+sin(p.lift*7.14)*.75+if(p.reload>0).45*abs(sin(p.reload*2.72)) else 0.0
-  // Both palms are placed on the gun transform. Weapon length never changes with pose.
-  save();at(3.0,pivot);rotate(angle)
-  val reach=if(p.gun.len<22)6.0 else 13.0
-  line(-5,3,reach,3,6,INK);line(-4,3,reach,3,3,deep)
-  gun(p.gunId,a,p.kick);evolve(p.gunId,p.evo,t,a)
-  rect(reach-2,1,5,4,INK,1);rect(reach-1,1,3,2,a)
-  if(p.flash>0){
-   val x=p.gun.len-p.kick
-   poly(a,x,-2,x+6,-5,x+4,-1,x+15,0,x+4,2,x+6,5,x,2);poly(PAPER,x,-2,x+10,0,x,2)
-  }
+  val angle=atan2(sin(p.aim),abs(cos(p.aim)))+sin(p.lift*7.14)*.75+if(p.reload>0).45*abs(sin(p.reload*2.72)) else 0.0
+  val reach=min(12.0,p.gun.len*.46)
+  val grip=3+reach*cos(angle)-3*sin(angle);val gy=hand+reach*sin(angle)+3*cos(angle)
+  line(3,neck+2,grip,gy,5,INK);line(3,neck+2,grip,gy,3,shade)
+  save();at(3.0,hand);rotate(angle)
+  gun(p.gunId,light,p.kick);evolve(p.gunId,p.evo,t,light)
+  rect(reach-2,1,5,4,INK,1);line(reach-1,2,reach+1,2,1.5,rim)
+  if(p.flash>0){val x=p.gun.len-p.kick;dot(x,0,9,light,85);poly(light,x,-2,x+7,-5,x+5,-1,x+16,0,x+5,2,x+6,5,x,2);poly(PAPER,x,-2,x+10,0,x,2)}
   restore()
-  val palm=3-3*sin(angle);val y=pivot+3*cos(angle)
-  line(-6,top+3,-5,pivot+5,8,INK);line(-5,pivot+5,palm,y,7,INK)
-  line(-6,top+3,-5,pivot+5,5,c);line(-5,pivot+5,palm,y,4.5,deep)
-  dot(-6,top+3,4.6,INK);dot(-6,top+3,3.5,c);line(-8,top+2,-5,top+1,1.25,shine)
-  dot(palm,y,3.2,INK);dot(palm,y,2,a)
+  val palm=3-3*sin(angle);val y=hand+3*cos(angle)
+  val elbow=-7+sin(angle)*4
+  line(-5,neck+3,elbow,y+3,6,INK);line(elbow,y+3,palm,y,6,INK)
+  line(-5,neck+3,elbow,y+3,4,shade);line(elbow,y+3,palm,y,3.6,c)
+  poly(c,-9,neck+4,-6,neck,-2,neck+1,-2,neck+5,-7,neck+7)
+  line(-7,neck+2,-3,neck+1,1.3,rim);dot(palm,y,2.6,INK);dot(palm,y,1.3,light)
   restore()
  }
-
  fun deck(z:Zone,b:Platform,t:Double){
   val x=b.x;val y=b.y;val e=b.end;val w=e-x;val c=z.tint
   val rock=z.key in listOf(1,2,4)
@@ -268,6 +246,10 @@ abstract class Art{
    val y=p.y-p.height-18
    if(p.shield>0)dot(p.x,p.y-22,34,ICE,58)
    hero(p,t)
+   if(p.infected&&p.warning>0){
+    text("!",p.x+29,y,28,HOT,1,true)
+    for(j in 1..6)dot(p.x+j*13*cos(p.aim),p.handY+j*13*sin(p.aim),1.7,HOT)
+   }
    if(m.teams){rect(p.x-10,p.handY-4,6,8,c,2);rect(p.x-21,y-32,42,15,INK,2)
     text(if(p==me)"YOU" else if(p.side==me.side)"ALLY" else "FOE",p.x,y-20,14,c,1)}
    if(p.mood>0){
@@ -277,7 +259,7 @@ abstract class Art{
    }
    rect(p.x-21,y,42,6,INK,2);rect(p.x-20,y+1,40.0*p.hp/m.health,4,c,1)
    if(p==me)poly(c,p.x-6,y-12,p.x+6,y-12,p.x,y-4)
-   else {rect(p.x-37,y-16,74,15,INK,2,196);text(heroes[p.hero].name.uppercase()+" "+(p.id+1),p.x,y-4,13,PAPER,1)}
+   else {rect(p.x-37,y-16,74,15,INK,2,196);text((if(p.infected)"ZED" else heroes[p.hero].name.uppercase())+" "+(p.id+1),p.x,y-4,13,PAPER,1)}
   }
   for(b in m.shots)if(b.frag){dot(b.x,b.y,7,INK);dot(b.x,b.y,4,HOT)}
   else {line(b.x,b.y,b.x-b.vx*.025,b.y-b.vy*.025,3,ink(b.hue));dot(b.x,b.y,2,PAPER)}

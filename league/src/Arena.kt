@@ -40,12 +40,12 @@ val zones=listOf(
  Zone("Eclipse","Reactor pulse towers",0xc484ff,0x48266e,7,"118 555 1175","240 58 364 1398 1742","360 180 483 734 1055 1230 1610","500 325 678 1105 1498","617 10 290 710 1055 1530 1770","714 316 552 1176 1413"))
 data class Hero(val name:String,val suit:Int,val trim:Int,val skill:String)
 val heroes=listOf(
- Hero("Kestrel",0xf85226,0xffd342,"DASH"),
- Hero("Vector",0x0279cc,0x6dffff,"SHIELD"),
- Hero("Spore",0x339946,0xceff45,"HEAL"),
- Hero("Quasar",0x8141ec,0xff80ca,"RAPID"),
- Hero("Glint",0xd0e8ff,0x1ff0ff,"REFUEL"),
- Hero("Comet",0xf79213,0xfff196,"REARM"))
+ Hero("Lynx",0xf85226,0xffd342,"DASH"),
+ Hero("Atlas",0x0279cc,0x6dffff,"SHIELD"),
+ Hero("Wraith",0x339946,0xceff45,"HEAL"),
+ Hero("Solar",0x8141ec,0xff80ca,"RAPID"),
+ Hero("Zephyr",0xd0e8ff,0x1ff0ff,"REFUEL"),
+ Hero("Onyx",0xf79213,0xfff196,"REARM"))
 data class Gun(val name:String,val mag:Int,val dmg:Int,val delay:Double,val speed:Double,val len:Double,val pellets:Int=1)
 val guns=listOf(Gun("Raptor",32,21,.115,890.0,31.0),Gun("Flux",48,13,.068,780.0,25.0),Gun("Shrike",6,101,.76,1340.0,36.0),Gun("Bison",8,17,.59,665.0,28.0,6),Gun("Sting",16,34,.22,835.0,19.0),Gun("Apex",80,18,.101,830.0,33.0),Gun("Kite",25,31,.16,940.0,30.0),Gun("Surge",36,16,.081,820.0,24.0),Gun("Nail",12,54,.33,1200.0,34.0),Gun("Shatter",10,14,.42,695.0,26.0,5),Gun("Viper",30,26,.13,860.0,29.0),Gun("Echo",6,68,.42,980.0,21.0)) + listOf(
  Gun("Draco",30,29,.13,960.0,32.0), Gun("Volt",54,12,.056,811.0,26.0),
@@ -84,6 +84,7 @@ class Pad(var x:Double=0.0,var y:Double=0.0,var aim:Double=0.0,var fire:Boolean=
  fun tap(k:Int){cmd=k;seq++}
 }
 class Fighter(val id:Int,val hero:Int,var first:Int,var spare:Int,val bot:Boolean=false){
+ var infected=false;var warning=0.0;var volley=0.0;var rest=0.0
  var suit=0;var evo=0;var wound=0.0
  fun part(n:Int)=suit.ushr(n*3) and 7
  var mood=0.0;var lift=0.0;var x=0.0;var y=0.0;var vx=0.0;var vy=0.0;var aim=0.0;var stride=0.0
@@ -131,6 +132,7 @@ class Match(val map:Int,val limit:Int=8,val teams:Boolean=false,val level:Int=1,
    val d=people.filter{it!=p&&it.hp>0}.minOfOrNull{hypot(it.x-a.mid,it.y-a.y)}?:400.0
    (if(people.size==1)-hypot(a.mid-750,a.y-450) else min(d,if(p.bot)405.0 else 730.0))+Random.nextDouble(48.0)
   }
+  p.infected=mode==4&&p.bot;p.warning=0.0;p.volley=0.0;p.rest=.8;p.pad.fire=false
   p.x=spot.mid;p.y=spot.y;p.hp=health;p.dead=0.0;p.shield=1.4;p.vx=0.0;p.vy=0.0;p.ground=true;p.squat=false;p.jet=false;p.fuel=100.0;p.drop=0.0;p.slot=0;p.cooldown=0.0;p.reload=0.0;p.wound=0.0;p.frags=nades;p.skill=0.0;p.rapid=0.0
   p.ammo[0]=guns[p.first].mag;p.ammo[1]=guns[p.spare].mag
  }
@@ -179,14 +181,33 @@ class Match(val map:Int,val limit:Int=8,val teams:Boolean=false,val level:Int=1,
   hazard(p)
  }
  fun brain(p:Fighter){
+  if(p.infected){
+   val q=people.first()
+   val dx=q.x-p.x;val dy=q.handY-p.handY
+   val blocked=decks.any{cross(it,p.x,p.handY,q.x,q.handY)}
+   val front=dx*q.dir<0
+   p.pad.x=if(!front||blocked)sign(dx) else if(abs(dx)<125)-sign(dx)*.65 else if(abs(dx)>255)sign(dx)*.65 else 0.0
+   p.pad.y=if(dy< -26)-.85 else if(dy>42)1.0 else 0.0
+   p.pad.aim=atan2(dy,dx);p.pad.fire=false;p.rest-=STEP
+   if(!front||blocked||q.hp<=0||q.shield>0||hypot(dx,dy)>560||abs(dx)<55){
+    p.warning=0.0;p.volley=0.0;return
+   }
+   if(p.rest>0)return
+   if(p.volley>0){
+    p.pad.fire=true;p.volley-=STEP
+    if(p.volley<=0)p.rest=1.45-level*.24
+   }else{
+    p.warning+=STEP
+    if(p.warning>=.7-level*.09){p.warning=0.0;p.volley=.26}
+   }
+   return
+  }
   p.think-=STEP
   if(p.think>0)return
   p.think=.26-level*.065
   val q=people.filter{it.side!=p.side&&it.hp>0}.minByOrNull{hypot(it.x-p.x,it.y-p.y)}
   if(q==null){p.pad=Pad();return}
   val dx=q.x-p.x;val dy=q.handY-p.handY;val d=hypot(dx,dy);val lead=min(.35,d/p.gun.speed)
-  if(mode==4){p.pad.x=sign(dx);p.pad.y=if(dy< -28)-.9 else if(dy>48)1.0 else 0.0
-   if(d<42)hurt(q,27,p);return}
   p.pad.x=if(abs(dx)>207)sign(dx) else sin(t*3+p.id)*.86
   p.pad.y=if(dy< -28)-.9 else if(dy>52)1.0 else if(sin(t*4+p.id)>.96)-.7 else 0.0
   p.pad.aim=atan2(dy+q.vy*lead,dx+q.vx*lead)+(Random.nextDouble()-.5)*(.32-level*.111)
@@ -245,7 +266,7 @@ class Match(val map:Int,val limit:Int=8,val teams:Boolean=false,val level:Int=1,
    if(p.bot)brain(p)
    p.wound=max(0.0,p.wound-STEP);p.lift=max(0.0,p.lift-STEP);p.mood=max(0.0,p.mood-STEP);p.cooldown-=STEP;p.flash=max(0.0,p.flash-STEP);p.skill=max(0.0,p.skill-STEP);p.rapid-=STEP;p.shield-=STEP;p.hit-=STEP
    if(p.reload>0){p.reload-=STEP;if(p.reload<=0)p.ammo[p.slot]=p.gun.mag}
-   move(p);if(p.hp>0&&!(mode==4&&p.bot))shoot(p)
+   move(p);if(p.hp>0)shoot(p)
   }
   val iter=shots.iterator()
   while(iter.hasNext()){

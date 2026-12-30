@@ -50,7 +50,7 @@ fun main(){
  val a=Game();a.clock=1.0
  val d=Desktop(1280,640)
  for(s in listOf("home","settings","heroes","armory","practice","multiplayer","studio","rules","join")){
-  a.nav(s);a.clock=1.2;if(s=="armory")a.pref[27]=3;a.render(d,1280.0,640.0);d.write("out/"+s+".png")
+  a.nav(s);a.clock+=1.2;if(s=="armory")a.pref[27]=3;a.render(d,1280.0,640.0);d.write("out/"+s+".png")
  }
  for(i in 0..7){
   a.map=i;a.hero=i%6;a.practice()
@@ -60,6 +60,7 @@ fun main(){
   repeat(4){a.step(STEP)}
   a.render(d,1280.0,640.0);d.write("out/arena"+i+".png")
  }
+ a.bag=true;a.render(d,1280.0,640.0);d.write("out/bag.png")
  val icon=Desktop(512,512)
  with(icon){rect(0,0,512,512,INK);dot(256,256,226,LIME)
   at(260.0,980.0);scale(20.0,20.0);hero(Fighter(0,0,0,1),.4,true);write("res/drawable-nodpi/icon.png")}

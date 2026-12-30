@@ -56,6 +56,31 @@ fun main(){
  }
  println("PASS EVO elimination, outfit, 180 rounds and room rules round trip")
  val art=Desktop(1510,640)
+ run {
+  val m=Match(0,8,true);m.mode=4
+  val q=Fighter(0,0,0,1);val z=Fighter(1,1,2,3,true)
+  m.add(q);m.add(z);q.x=700.0;q.y=400.0;q.shield=0.0;z.y=q.y;z.x=675.0
+  repeat(150){m.brain(z);m.shoot(z);check(!z.pad.fire&&q.hp==160)}
+  z.x=550.0;repeat(150){m.brain(z);check(!z.pad.fire)}
+  val deck=m.decks.first();z.y=deck.y-20;q.y=deck.y+70
+  q.x=deck.mid-70;z.x=deck.mid+70
+  repeat(150){m.brain(z);check(!z.pad.fire)}
+  q.y=400.0;z.y=q.y
+  repeat(28){m.brain(z);check(!z.pad.fire)}
+  check(z.warning>0)
+  repeat(18){m.brain(z);m.shoot(z)}
+  check(m.shots.isNotEmpty())
+  val app=Game()
+  fun tap(x:Double,y:Double){
+   app.render(art,1280.0,640.0)
+   app.touch(1,x,y,0);app.touch(1,x,y,2)
+  }
+  tap(950.0,451.0);check(app.screen=="armory")
+  tap(741.0,201.0);check(app.pref[181]==1)
+  app.practice();tap(app.left,595.0);check(app.bag)
+  tap(812.0,245.0);app.step(.04);check(!app.bag&&app.state.people.first().slot==1)
+  println("PASS zombie cover, rear safety, warning and shooting, weapon pin and inventory switch")
+ }
  for(w in listOf(1136.0,1280.0,1510.0)){
   val a=Game()
   for(name in listOf("home","armory","heroes","practice","multiplayer","settings","join","rules","studio","play")){
