@@ -183,14 +183,25 @@ class Game{
   }
  }
  fun hit(x:Number,y:Number,w:Number,h:Number,f:()->Unit){buttons.add(Key(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble(),f))}
+ // Cosmetic-only button treatment: soft edge highlights, animated accent and no extra input work.
  fun Art.key(x:Number,y:Number,w:Number,h:Number,s:String,selected:Boolean=false,size:Int=24,f:()->Unit){
-  rect(x,y,w,h,if(selected)LIME else 0x1a393f,14)
-  if(selected)rect(x.toDouble()+10+(w.toDouble()-53)*(.5+.5*sin(clock*2+y.toDouble())),y.toDouble()+2,33,3,PAPER,1,208)
-  text(s,x.toDouble()+w.toDouble()*.5,y.toDouble()+h.toDouble()*.5+size*.34,size,if(selected)INK else PAPER,1,true)
+  val u=x.toDouble();val v=y.toDouble();val ww=w.toDouble();val hh=h.toDouble()
+  val pulse=.5+.5*sin(clock*2.4+u*.008+v*.004)
+  rect(u,v+4,ww,hh,INK,14,160)
+  rect(u,v,ww,hh,if(selected)0x8bffcf else 0x193645,14)
+  rect(u+2,v+2,ww-4,hh-5,if(selected)LIME else 0x10242f,12)
+  rect(u+10,v+5,3,hh-11,if(selected)PAPER else ICE,2,if(selected)210 else 95)
+  rect(u+10,v+3,ww-20,1,if(selected)PAPER else ICE,1,if(selected)145 else 55)
+  if(selected)rect(u+12+(ww-64)*pulse,v+2,40,3,PAPER,2,180)
+  text(s,u+ww*.5,v+hh*.5+size*.34,size,if(selected)INK else PAPER,1,true)
   hit(x,y,w,h,f)
  }
  fun Art.change(i:Int,x:Double,y:Double,w:Double){
-  rect(x,y,w,67,0x182744,9);text(options[i-4].uppercase(),x+15,y+41,21,0xdce6f6)
+  rect(x,y+3,w,67,INK,11,145)
+  rect(x,y,w,67,0x173040,11)
+  rect(x+2,y+2,w-4,1,ICE,1,74)
+  rect(x+7,y+11,3,45,0x5ee9ef,2,170)
+  text(options[i-4].uppercase(),x+15,y+41,21,0xdce6f6)
   text(option(i).uppercase(),x+w-59,y+42,23,LIME,1,true)
   text("+",x+w-14,y+42,24,PAPER,1)
   hit(x,y,w,67){pref[i]=(pref[i]+1)%values[i-4].size;this@Game.save()}
@@ -208,9 +219,16 @@ class Game{
  val modes=listOf("FREE FOR ALL","TEAM BATTLE","GUN LADDER","DUEL","ZOMBIE")
  fun Art.shell(title:String){
   rect(0,0,sw,640,0x07151a)
-  for(i in 0..14){val x=i*130-(clock*16)%130;line(x,0,x,640,1,0x10292e)}
-  rect(0,0,sw,91,0x10282c)
+  // Slow drifting neon grid is menu-only; it never runs over combat.
+  for(i in 0..13){val x=i*108.0-(clock*9)%108;line(x,91,x+45,640,1,0x173443)}
+  for(i in 0..6){val y=108+i*91.0;line(0,y,sw,y,1,0x142c38)}
+  val orbX=sw*.73+sin(clock*.38)*65
+  val orbY=365+cos(clock*.52)*54
+  for(i in 5 downTo 1)dot(orbX,orbY,i*43,if(i%2==0)ICE else 0x6c62dd,if(i==1)17 else 7)
+  rect(0,0,sw,91,0x0e2631)
+  rect(0,88,sw,2,ICE,1,118)
   rect(30,24,8,42,LIME,3)
+  rect(42,24,2,42,ICE,1,142)
   text(title,57,64,43,PAPER,0,true)
   text("RIFT   /   45",sw-207,55,21,LIME,2)
   key(sw-175,18,140,54,"BACK"){back()}
@@ -220,6 +238,8 @@ class Game{
   liveSky(map,0.0,0.0,x,640.0,clock)
   rect(0,0,x,640,INK,0,77)
   rect(x,0,sw-x,640,0x081b20)
+  for(i in 0..11){val yy=(i*73+clock*9)%640;line(x+8,yy,sw-8,yy-23,1,0x205967)}
+  rect(x,0,2,640,ICE,1,120)
   rect(0,0,x,90,INK,0,210)
   text("RIFTRUSH",35,65,58,PAPER,0,true);text("V45",273,61,32,LIME,0,true)
   text("RISHAV CHAURASIYA",x-28,53,19,PAPER,2)
@@ -233,16 +253,25 @@ class Game{
   val l=x+30;val w=sw-l-30
   text("DEPLOY",l,73,51,PAPER,0,true)
   key(sw-170,29,140,53,"SETTINGS",false,20){nav("settings")}
+  rect(l,116,w,135,INK,19,153)
   rect(l,112,w,135,LIME,19)
+  rect(l+4,116,5,127,PAPER,3,115)
+  rect(l+20,120,w-40,2,PAPER,1,85)
   text("01     /     ONLINE + LAN",l+24,152,21,INK)
   text("MULTIPLAYER",l+22,211,46,INK,0,true)
   text(">>",l+w-38+sin(clock*4)*6,205,34,INK,2)
   hit(l,112,w,135){nav("multiplayer")}
+  rect(l,264,w,111,INK,19,145)
   rect(l,261,w,111,0x194345,19)
+  rect(l+3,264,4,105,ICE,2,175)
+  rect(l+17,268,w-34,1,ICE,1,83)
   text("02     /     OFFLINE",l+24,296,19,ICE)
   text("PRACTICE",l+22,345,39,PAPER,0,true)
   hit(l,261,w,111){nav("practice")}
+  rect(l,393,w,126,INK,16,155)
   rect(l,390,w,126,0x112f35,16)
+  rect(l+3,393,4,120,0xc889ff,2,175)
+  rect(l+17,396,w-34,1,0xc889ff,1,90)
   text("WEAPON INVENTORY",l+21,429,25,LIME,0,true)
   for(i in 0..1){val n=pref[i+2];text(guns[n].name.uppercase(),l+22,465+i*27,20,PAPER)
    save();at(l+w-117,459.0+i*28);scale(2.0,2.0);gun(n,ink(n+tier*3));restore()}
