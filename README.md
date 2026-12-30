@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/storm.gif" alt="RIFTRUSH V45 — Android multiplayer" width="100%">
+<img src="dist45/arc.webp" alt="RIFTRUSH V45 — Android multiplayer" width="100%">
 
 # RIFTRUSH V45
 
-Jetpack combat in 16 side-view arenas. Play offline, host a hotspot match or share a six-digit PIN online.
+Boot-powered flight in 10 side-view arenas. Play offline, host a hotspot match or share a six-digit PIN online.
 
 [![Version](https://img.shields.io/badge/VERSION-V45-20b8d8?style=flat-square)](https://github.com/rishav-84ya/rift-rush-skybound-v45)
 [![Android](https://img.shields.io/badge/PLATFORM-Android-34a853?style=flat-square&logo=android&logoColor=white)](#get-the-game)
@@ -20,18 +20,30 @@ Made by [**Rishav Chaurasiya**](https://github.com/rishav-84ya)
 
 ---
 
-## Storm Foundry · 45.0.0008
+## Arc · 45.0.0009
 
 [**Download the Android APK**](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [**Scan the QR**](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [**Check server status**](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
 
 | Armory | In the arena |
 | :--- | :--- |
-| ![Raijin with its Ember finish](docs/armory.webp) | ![Twin-stick combat and fire vents](docs/arena.webp) |
-| Pick a primary and a secondary. Pair them to fire both, or tap **Unpair** to conserve ammo. | Watch the vent countdown. Avoid fire, move out of rockfall zones and use springs to restore health. |
+| ![Raijin with its Ember finish](docs/armory.webp) | ![Twin-stick combat in Prism Mine](docs/arena.webp) |
+| Pick a primary and a secondary. Tap the spare to switch. Only the weapon in your hands spends ammo. | Watch the vent countdown. Avoid fire, move out of rockfall zones and use springs to restore health. |
 
-### Meet the storm division
+### Flight and fire
 
-A new armored pilot leans into flight, bends at the knees on landing and aims with each arm. Every two eliminations unlock another armor stage, up to three. Gold, Arc and Prism each add 5% to jet fuel recovery for the rest of the match.
+Drag the lobby fighter to turn the 3D model. The active EVO weapon sets the armor color. In battle, the pilot moves on a 2D plane with a single flat weapon. Thrust comes from both boots. Release the movement stick to coast briefly, then fall.
+
+Nudge the right stick to fire. The default trigger is 16% of the stick radius. In **Settings**, adjust **Touch fire** from 10% to 100%. Shots stop at cover.
+
+| Pistol | Shotgun | SMG | Heavy | Rifle | Sniper |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 565 | 465 | 640 | 875 | 900 | 1,400 |
+
+Distances are maximum projectile paths in game units. Curved paths and obstacles reduce horizontal reach.
+
+### Ten arenas
+
+High Citadel · Ochre Pass · Blue Rift · Ember Keep · Dry Dock · Canopy · Prism Mine · Pulse Core · Shipgrave · Nightline
 
 - **Raijin** pairs a 34-round magazine with a steady rifle cadence.
 - **Mistral** trades damage per shot for a faster rate of fire.
@@ -42,18 +54,18 @@ Choose a finish in **Armory → Weapons**. The four new families each offer a st
 
 ### Install the same build on both phones
 
-This Android test build uses a separate package and test certificate. Older installs and their saves remain separate. Check **Settings → Help → Privacy & support** for the build number. Online rooms use `?nova=8` and a separate namespace. The server health response includes `"storm":8`. Legacy versions retain their original rooms.
+This Android test build uses a separate package and test certificate. Older installs and their saves remain separate. Check **Settings → Help → Privacy & support** for the build number. Online rooms use `?nova=9` and a separate namespace. The server health response includes `"arc":9`. Legacy versions retain their original rooms.
 
 <details>
 <summary>Verify the APK and simulation</summary>
 
-SHA-256 of the 2,667,618-byte APK
+SHA-256 of the 3,368,145-byte APK
 
 ```
-ca38a421c5b3dae597360370d608fb74b78db1aa57830a75c17288c39a4a3ea9
+8f6ccdae5b2a3d570130d1b8c6acd60944b687d50378a36b4466f6e04f6bbed8
 ```
 
-Run `node storm/verify.mjs` to check the arenas, EVO fuel recovery and paired shots. Run `node storm/download.mjs` to verify the packaged APK and attachment headers.
+Run `node arc/verify.mjs` to check the arenas, EVO fuel recovery and single-weapon firing. Run `node arc/flight.mjs` for the physics and alignment checks. Run `node storm/download.mjs` to verify the packaged APK and attachment headers.
 
 </details>
 
@@ -193,6 +205,7 @@ rift-rush-skybound-v45/
 ├── server/              Online room and match simulation
 ├── tests/               Protocol, physics and network checks
 ├── web/                 Shared engine, wire format and transport
+├── arc/                 Arc simulation, physics and single-weapon checks
 ├── storm/               Storm Foundry simulation and checks
 ├── dist45/              Android package and site image
 ├── worker.js            Cloudflare web and multiplayer entry point

@@ -1,3 +1,4 @@
+import {ArcRoom} from '../arc/server/GameRoom.js';
 import {StormRoom} from '../storm/server/GameRoom.js';
 import {NovaRoom} from '../nova/server/GameRoom.js';
 import "../web/binary.js";
@@ -10,6 +11,10 @@ export class GameRoom41 extends DurableObject {
   peers=new Set();
   bytes=0; intervals=0; late=0;
   fetch(request){
+    if(new URL(request.url).searchParams.get('nova')==='9'){
+      this.arc??=new ArcRoom();
+      return this.arc.fetch(request);
+    }
     if(new URL(request.url).searchParams.get('nova')==='8'){
       this.storm??=new StormRoom();
       return this.storm.fetch(request);
