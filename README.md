@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/rift-arena-banner.svg" alt="RIFTRUSH V45 — Android multiplayer" width="100%">
+<img src="docs/storm.gif" alt="RIFTRUSH V45 — Android multiplayer" width="100%">
 
 # RIFTRUSH V45
 
-An Android arena shooter built for playing with friends.
+Jetpack combat in 16 side-view arenas. Play offline, host a hotspot match or share a six-digit PIN online.
 
 [![Version](https://img.shields.io/badge/VERSION-V45-20b8d8?style=flat-square)](https://github.com/rishav-84ya/rift-rush-skybound-v45)
 [![Android](https://img.shields.io/badge/PLATFORM-Android-34a853?style=flat-square&logo=android&logoColor=white)](#get-the-game)
@@ -20,19 +20,42 @@ Made by [**Rishav Chaurasiya**](https://github.com/rishav-84ya)
 
 ---
 
-## Android test build
+## Storm Foundry · 45.0.0008
 
-[**Download RIFTRUSH V45 APK**](https://github.com/rishav-84ya/rift-rush-skybound-v45/raw/refs/heads/main/nova/RIFTRUSH-V45.apk) · [Test the simulation](nova/verify.mjs)
+[**Download the Android APK**](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [**Scan the QR**](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [**Check server status**](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
 
-![RIFTRUSH V45 lobby with a dual-wielding pilot](nova/preview.png)
+| Armory | In the arena |
+| :--- | :--- |
+| ![Raijin with its Ember finish](docs/armory.webp) | ![Twin-stick combat and fire vents](docs/arena.webp) |
+| Pick a primary and a secondary. Pair them to fire both, or tap **Unpair** to conserve ammo. | Watch the vent countdown. Avoid fire, move out of rockfall zones and use springs to restore health. |
 
-Equip two weapons for paired fire. Explore 16 side-view arenas, 12 with rotating fire, water, rockfall and lava events. Try the five new drills in practice.
+### Meet the storm division
 
-Install RIFTRUSH V45 (build 45.0.0007) on both phones. Find the build number under **Settings → Help → Privacy & support**. It has a separate package and test certificate, so your existing Summit install and saves stay separate. Updates require a matching signing key. This build still needs physical Android, hotspot, battery and frame pacing tests.
+A new armored pilot leans into flight, bends at the knees on landing and aims with each arm. Every two eliminations unlock another armor stage, up to three. Gold, Arc and Prism each add 5% to jet fuel recovery for the rest of the match.
 
-The combined Worker separates RIFTRUSH V45 rooms using `?nova=5`. Check that `/v41/health` reports `"nova":5` before testing online. Older deployments can accept the connection but simulate classic rules. Classic clients retain their original rooms. Run `node nova/verify.mjs` for the layout, hazard and paired-fire checks.
+- **Raijin** pairs a 34-round magazine with a steady rifle cadence.
+- **Mistral** trades damage per shot for a faster rate of fire.
+- **Longbow** carries six high-speed rounds for precision shots.
+- **Ragnarok** holds 90 rounds for sustained fire.
 
-APK SHA-256 `92b994989d8b5e37a8cc2088e2abf923f10df8c9190c3fed7a3b53104046acc2`
+Choose a finish in **Armory → Weapons**. The four new families each offer a standard version and three EVO options. The full roster contains 28 families and 160 weapon configurations.
+
+### Install the same build on both phones
+
+This Android test build uses a separate package and test certificate. Older installs and their saves remain separate. Check **Settings → Help → Privacy & support** for the build number. Online rooms use `?nova=8` and a separate namespace. The server health response includes `"storm":8`. Legacy versions retain their original rooms.
+
+<details>
+<summary>Verify the APK and simulation</summary>
+
+SHA-256 of the 2,667,618-byte APK
+
+```
+ca38a421c5b3dae597360370d608fb74b78db1aa57830a75c17288c39a4a3ea9
+```
+
+Run `node storm/verify.mjs` to check the arenas, EVO fuel recovery and paired shots. Run `node storm/download.mjs` to verify the packaged APK and attachment headers.
+
+</details>
 
 ## The game
 
@@ -50,13 +73,7 @@ Fast-paced, side-view arena combat with solo and team matches, aerial movement, 
 
 ## Get the game
 
-| Download | Details |
-| :--- | :--- |
-| [**APK download page**](https://rift-rush-skybound-v45.officialtips527.workers.dev/#download) | Android V45, with a mobile-friendly download page and QR code. |
-| [**Original V45 APK in Git history**](https://github.com/rishav-84ya/rift-rush-skybound-v45/blob/85f08e911afd0f2dd82ef77938527b69e81c66f2/Rift-Rush-Skybound-v45.apk) | Historical Android build, 10,443,795 bytes (~10 MB). The file is not present on the current main branch. |
-| [GitHub Releases](https://github.com/rishav-84ya/rift-rush-skybound-v45/releases) | Future release packages; no GitHub Release was listed when this README was updated. |
-
-The download site uses a stable `/download` redirect and QR code. Availability depends on the deployed Worker and its configured APK URL; the historical build is not a newly tested or signed release. The planned custom domain is `rishavchaurasiya.com.np` (activation not yet verified).
+Choose [Get the APK](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) on the download page or scan its QR code. The Worker returns the Android file directly. No GitHub account is needed.
 
 ## Play with friends
 
@@ -91,6 +108,8 @@ Choose **one** hosting path per room:
 The two hosting paths do not share match state. GitHub stores the code but does not itself host a continuously running game server.
 
 ## Run your own server
+
+For the current Android app use the Cloudflare deployment below. The root Node server runs the classic simulation. Custom hosts require a compatible client configuration.
 
 ### Requirements
 
@@ -138,13 +157,13 @@ npm run deploy  # deploy the configured Worker
 | Route / binding | Role |
 | :--- | :--- |
 | `/` | Game showcase, download and developer contact |
-| `/download` | APK redirect |
+| `/download` | Direct Android attachment |
 | `/qr.svg` | QR code pointing at the download route |
 | `/v41/health` | Multiplayer health endpoint |
 | `/v41/room/<six-digit-pin>` | Multiplayer WebSocket room |
 | `MATCHES41` | Durable Object binding for game rooms |
 
-Configure the Worker variable `APK_URL` with a public HTTPS APK URL for reliable public downloads. Without it, the Worker defaults to the RIFTRUSH V45 test APK on GitHub. Do not embed GitHub access tokens in the website or repository. The QR always points to `/download`, so changing the destination does not require regenerating the QR. Once the custom domain has been approved and activated, it can be connected to the existing Worker.
+The Worker reads `dist45/RIFTRUSH-V45.apk` through the `ASSETS` binding. Deploy the asset directory together with the Worker and update the expected digest in `storm/download.mjs` for every new APK. The QR code points to the stable download path.
 
 </details>
 
@@ -174,6 +193,8 @@ rift-rush-skybound-v45/
 ├── server/              Online room and match simulation
 ├── tests/               Protocol, physics and network checks
 ├── web/                 Shared engine, wire format and transport
+├── storm/               Storm Foundry simulation and checks
+├── dist45/              Android package and site image
 ├── worker.js            Cloudflare web and multiplayer entry point
 ├── wrangler.toml        Cloudflare binding configuration
 └── package.json         Node dependencies and scripts
@@ -181,7 +202,8 @@ rift-rush-skybound-v45/
 
 ## Next milestones
 
-- [ ] Publish a verified, versioned APK release and confirm the public download/QR path.
+- [x] Serve the test APK directly with an integrity check in CI.
+- [ ] Sign the production build with a persistent Android release key.
 - [ ] Connect the approved custom domain to the existing Worker.
 - [ ] Test online matches between remote devices and hotspot/LAN matches on physical phones.
 
