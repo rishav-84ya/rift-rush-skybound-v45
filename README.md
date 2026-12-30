@@ -1,18 +1,35 @@
 <div align="center">
 
-<img src="dist45/league.webp" width="100%" alt="Jet League home screen with Lynx above Skybreak">
+<img src="docs/readme-banner.svg" width="100%" alt="RIFTRUSH V45 — Jet League">
 
-# RIFTRUSH V45 · Jet League
+[![Download APK](https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-39E6A5?style=for-the-badge&logo=android&logoColor=black)](https://rift-rush-skybound-v45.officialtips527.workers.dev/download)
+[![Website](https://img.shields.io/badge/EXPLORE-GAME_SITE-38BDF8?style=for-the-badge&logo=cloudflare)](https://rift-rush-skybound-v45.officialtips527.workers.dev/)
+[![Server health](https://img.shields.io/badge/SERVER-HEALTH-8B5CF6?style=for-the-badge)](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
+[![QR](https://img.shields.io/badge/SCAN-QR_CODE-F59E0B?style=for-the-badge)](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg)
 
-**Native Android · Kotlin · 45.0.0015 · 2–8 players**
+**JET LEAGUE / NATIVE ANDROID / VERSION 45.0.0015**
 
-[Download page](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Android test APK](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [QR code](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [Server health](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
+<img src="docs/readme-stats.svg" width="100%" alt="8 arenas, 52 weapons, 6 heroes, 2–8 players">
 
-Created by [Rishav Chaurasiya](https://github.com/rishav-84ya)
+[Gameplay](#-combat-showcase) · [Arenas](#-arena-atlas) · [Loadouts](#-pick-a-loadout) · [Multiplayer](#-play-with-friends) · [Build](#-build-and-verify)
+
+<img src="dist45/league.webp" width="100%" alt="Jet League home screen">
 
 </div>
 
-## Take the high ground
+## ⚡ Game features
+
+| 🎮 COMBAT | 🌐 MULTIPLAYER |
+| :--- | :--- |
+| **Five practice modes** — Free for All, Team Battle, Gun Ladder, Duel and Zombie. | **Online + Hotspot** — private rooms for 2–8 players. |
+| **360° aiming** — twin-stick movement, jet flight and crouching. | **Six-digit PIN** — invite friends into a private match. |
+| **52 weapons** — primary and spare slots, Standard and EVO I–III. | **Custom rules** — choose match duration, teams and room options. |
+| **Six heroes** — unique skills and customizable outfits. | **Native Kotlin** — Android 8.0+, 30/60 FPS targets. |
+
+> [!TIP]
+> Download the test APK, select Practice to learn the controls, then host a room with friends.
+
+## 🎬 Combat showcase
  
 <p align="center"><img src="docs/play.webp" width="768" alt="Practice footage with jumping, crouching and shooting"><br><em>Scripted Practice run rendered with the Kotlin desktop preview.</em></p>
 
@@ -27,6 +44,8 @@ Every round runs for **3, 5 or 10 minutes**. Highest elimination count wins. Equ
 | ![Practice](docs/practice.webp) | ![Rules](docs/rules.webp) |
 
 Look for **ALLY** and **FOE** tags in team matches. Tap **Scores** to compare individual kills and deaths. **Drop** descends through ledges. **Crouch** keeps you on the platform. Near a floating weapon, tap **Take** to equip it. Your scarf and shots follow its color. **Emote** sends a smile. Settings offers three control heights and three camera scales.
+
+## 🗺️ Arena atlas
 
 <img src="docs/arena.webp" width="100%" alt="The eight gameplay arenas rendered from the shared Kotlin draw code">
 
@@ -43,7 +62,7 @@ Sunken Spire and Eclipse remix existing scenery with new platform layouts.
 
 The bright platform edges mark the collision surfaces. Fly through them from below or pull down to descend. Shots stop at the platforms. Background scenery stays outside the collision geometry.
 
-## Pick a loadout
+## 🛡️ Pick a loadout
  
 Use **Pin to top** to keep favorite guns on the first pages. Open **Bag** during a match to see ammunition, reload, take a nearby weapon or switch slots. Practice pauses while the bag is open. Online matches continue.
 
@@ -61,7 +80,7 @@ Use **Pin to top** to keep favorite guns on the first pages. Open **Bag** during
 - **Bottom row** reloads or switches guns. Frag sits under Aim. The hero button triggers a skill with a 12-second cooldown.
 - **Clock** opens the standings. Practice pauses. Multiplayer continues while the panel is open.
 
-## Play with friends
+## 🌐 Play with friends
 
 Install **45.0.0015** on each Android 8.0 or newer phone. This build targets 30 or 60 frames per second and schedules redraws before the Android draw pass. It uses the same test signing certificate as 45.0.0011. The package uses `app.riftrush.league` and installs separately from earlier versions.
 
@@ -72,7 +91,7 @@ Install **45.0.0015** on each Android 8.0 or newer phone. This build targets 30 
 
 The host phone runs the simulation in both modes. Cloudflare relays binary messages for online matches at `/v41/room/<pin>?nova=14`. Local play uses TCP port 45814 and requires no internet server. Private matches assume a trusted host. The PIN is a short invitation code. Use a trusted local network for plaintext hotspot traffic.
 
-## Build and verify
+## 🛠️ Build and verify
 
 [Android project](league/) · [Kotlin simulation](league/src/Arena.kt) · [Drawing and animation](league/src/Art.kt) · [Network transport](league/src/Link.kt) · [Relay](server/Relay.js)
 
@@ -110,3 +129,11 @@ Released test APK, 4203656 bytes. SHA-256
 
 Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).
 
+
+---
+
+<div align="center">
+
+**Designed and developed by [Rishav Chaurasiya](https://github.com/rishav-84ya)**
+
+</div>
