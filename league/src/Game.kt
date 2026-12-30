@@ -4,42 +4,49 @@ import kotlin.random.Random
 
 class Game{
  var screen="home";var sw=1280.0;var sh=640.0;var clock=0.0;var state=Match(0);var id=0;var pad=Pad()
- val pref=intArrayOf(0,0,0,3,0,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,0)
+ val pref=intArrayOf(0,0,0,3,0,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,0)+IntArray(160)
  var map:Int get()=pref[0]
   set(v){pref[0]=v}
  var hero:Int get()=pref[1]
   set(v){pref[1]=v}
  var page=0;var drill=0;var minutes=5;var layout:Int get()=pref[20]
-  set(v){pref[20]=v;save()}
+  set(v){pref[20]=v;this@Game.save()}
  var slot=2;var notice="";var noteUntil=0.0
  var link:Link?=null;var pending=false;var host=false;var online=true
  var sync=0.0;var last=0.0;var acc=0.0;var paused=false
  var focusX=0.0;var focusY=0.0;var centered=false
- var sound:(Int)->Unit={};var save:()->Unit={};var ask:(Boolean)->Unit={}
- private val options=listOf("Mode","Goal","Rivals","Difficulty","Health","Move response","Fire threshold","Stick size","Camera","Effects","Sound","HUD size","Aim smoothing","Left handed","Frame rate","Haptics")
+ var sound:(Int)->Unit={};var save:()->Unit={}
+ private val options=listOf("Mode","Time","Rivals","Difficulty","Health","Move response","Fire threshold","Stick size","Camera","Effects","Sound","HUD size","Aim smoothing","Left handed","Frame rate","Haptics")
  private val values=listOf(listOf("Solo","Teams"),listOf("5","10","15"),(1..7).map{it.toString()},listOf("Easy","Pro","Expert"),listOf("120","160","200"),listOf("Soft","Quick","Fast"),listOf("9%","16%","30%"),listOf("S","M","L"),listOf("124%","100%","80%"),listOf("Light","Full"),listOf("Off","On"),listOf("Small","Medium","Large"),listOf("Off","Light","Smooth"),listOf("Yes","No"),listOf("30","60"),listOf("Off","On"))
  fun option(i:Int)=values[i-4][pref[i]]
  fun checkPrefs(){for(i in 4..19)pref[i]=pref[i].coerceIn(0,values[i-4].lastIndex)}
  fun info(msg:String){notice=msg;noteUntil=clock+4}
- fun nav(s:String){screen=s;reset();paused=false;save()}
+ var opened=-1.0
+ fun nav(s:String){opened=clock;editing=false;bag=false;screen=s;reset();paused=false;this@Game.save()}
  fun reset(){touches.clear();buttons.clear();pad.fire=false;pad.x=0.0;pad.y=0.0;ax=0.0;ay=0.0;mx=0.0;my=0.0}
  fun leave(msg:String=""){
   fromRound=false
   link?.close();link=null;pending=false;nav("home");if(msg.isNotEmpty())info(msg)
  }
  fun back(){
+  if(editing){editing=false;save();reset();return}
+  if(screen=="rules"||screen=="join"){nav("multiplayer");return}
   if(screen=="play"){paused=!paused;reset()}
   else if(screen=="settings"&&fromRound){fromRound=false;nav("play");paused=true}
   else leave()
  }
  fun prepare(){
-  state=Match(map,option(5).toInt(),pref[4]==1,pref[7],option(8).toInt());state.sound={s->sound(s)}
-  state.add(Fighter(0,hero,pref[2],pref[3]));id=0
+  state=Match(map,limit,pref[4]==1,pref[7],option(8).toInt());state.flags=flags;state.duration=minutes*60;state.nades=gren;state.sound={sound(it)}
+  state.add(player());id=0
  }
+ fun player()=Fighter(0,hero,pref[2],pref[3]).also{it.suit=style;it.evo=tier}
  fun practice(){
-  prepare()
-  state.duration=minutes*60;state.mode=drill
-  repeat(if(state.teams)max(3,pref[6]+1) else pref[6]+1){i->state.add(Fighter(i+1,(hero+i+1)%6,(i*5+1)%32,(i*5+4)%12,true))}
+  id=0;state=Match(map,8,drill==1||drill==4,pref[7],option(8).toInt());state.sound={sound(it)}
+  state.duration=minutes*60;state.mode=drill;state.add(player())
+  repeat(if(drill==3)1 else pref[6]+1){i->
+   val bot=Fighter(i+1,(hero+i+1)%6,(i*5+1)%52,(i*5+4)%52,true)
+   state.add(bot);if(drill==4){bot.side=1;bot.suit=2}
+  }
   enter()
  }
  fun enter(){
@@ -50,7 +57,7 @@ class Game{
  fun connect(create:Boolean,pin:String=Random.nextInt(100000,1000000).toString(),ip:String=""){
   if(!pin.matches(Regex("[0-9]{6}"))){info("Enter six digits");return}
   prepare();host=create;pending=true;last=clock;sync=0.0
-  link=Link(online,host,pin,ip).also{it.start()};nav("lobby")
+  link=Link(online,host,pin,ip,limit).also{it.start()};nav("lobby")
  }
  fun network(l:Link,dt:Double){
   if(l.error.isNotEmpty()&&l.inbox.isEmpty()){leave(l.error);return}
@@ -60,7 +67,7 @@ class Game{
     val d=b.read()
     when(d.readUnsignedByte()){
      1->{id=d.index(8);pending=false
-      if(!host)l.send(byteArrayOf(3,id.toByte(),hero.toByte(),pref[2].toByte(),pref[3].toByte()))
+      if(!host)l.send(pack{writeByte(3);writeByte(id);writeByte(hero);writeByte(pref[2]);writeByte(pref[3]);writeInt(style);writeByte(tier)})
      }
      2->if(host){
       val seat=d.index(8);state.people.removeAll{it.id==seat};state.shots.removeAll{it.owner==seat}
@@ -68,8 +75,11 @@ class Game{
      }
      3->if(host&&screen=="lobby"){
       val seat=d.index(8)
-      if(seat>0&&state.people.none{it.id==seat})state.add(Fighter(seat,d.index(6),d.index(32),d.index(32)))
-      state.people.forEachIndexed{i,p->if(state.teams)p.side=i%2}
+      if(seat>0&&state.people.none{it.id==seat}){
+       val p=Fighter(seat,d.index(6),d.index(52),d.index(52));p.suit=d.readInt();p.evo=d.index(4)
+       val a=state.people.count{it.side==0};val b=state.people.size-a
+       state.add(p);if(state.teams)p.side=if(b>=teamB||a<teamA&&a<=b)0 else 1
+      }
      }
      4->if(host){
       val seat=d.index(8);val p=state.people.find{it.id==seat}
@@ -133,6 +143,19 @@ class Game{
  val right get()=sw-left
  val bottom get()=sh-radius-43-layout*39
  fun touch(finger:Int,x:Double,y:Double,phase:Int){
+  fun distance(i:Int)=place(i).let{hypot(x-it.first,y-it.second)}
+  if(editing){
+   if(phase==0){
+    val key=buttons.lastOrNull{x in it.x..it.x+it.w&&y in it.y..it.y+it.h}
+    if(key!=null){key.action();return}
+    chosen=labels.indices.minBy{distance(it)};drag=finger
+   }else if(drag==finger){
+    if(phase==2)drag=-1 else{
+     pref[40+chosen*5]=(x/sw*1000).toInt().coerceIn(1,999)
+     pref[41+chosen*5]=(y/sh*1000).toInt().coerceIn(1,999)
+    }
+   };return
+  }
   if(phase==2){
    when(touches.remove(finger)){
     1->{mx=0.0;my=0.0;pad.x=0.0;pad.y=0.0}
@@ -143,12 +166,12 @@ class Game{
    val k=buttons.lastOrNull{x in it.x..it.x+it.w&&y in it.y..it.y+it.h}
    if(k!=null){sound(0);k.action();return}
    if(screen!="play"||paused)return
-   val stick=if(abs(x-left)<abs(x-right))1 else 2
-   if(hypot(x-if(stick==1)left else right,y-bottom)>radius*1.4||stick in touches.values)return
+   val stick=if(distance(0)<distance(1))1 else 2
+   if(pref[44+5*(stick-1)]==1||distance(stick-1)>radius*zoom(stick-1)*1.4||stick in touches.values)return
    touches[finger]=stick
   }
   val n=touches[finger]?:return
-  val u=(x-if(n==1)left else right)/radius;val v=(y-bottom)/radius;val l=hypot(u,v)
+  val pos=place(n-1);val r=radius*zoom(n-1);val u=(x-pos.first)/r;val v=(y-pos.second)/r;val l=hypot(u,v)
   if(n==1){
    mx=u/max(1.0,l);my=v/max(1.0,l);pad.x=(mx*(1.05+pref[9]*.34)).coerceIn(-1.0,1.0);pad.y=my
    if(my<-.32)pad.squat=false
@@ -161,6 +184,7 @@ class Game{
  fun hit(x:Number,y:Number,w:Number,h:Number,f:()->Unit){buttons.add(Key(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble(),f))}
  fun Art.key(x:Number,y:Number,w:Number,h:Number,s:String,selected:Boolean=false,size:Int=24,f:()->Unit){
   panel(x.toDouble(),y.toDouble(),w.toDouble(),h.toDouble(),if(selected)LIME else 0x223354,7.0)
+  if(selected)rect(x.toDouble()+10+(w.toDouble()-53)*(.5+.5*sin(clock*2+y.toDouble())),y.toDouble()+2,33,3,PAPER,1,208)
   text(s,x.toDouble()+w.toDouble()*.5,y.toDouble()+h.toDouble()*.5+size*.34,size,if(selected)INK else PAPER,1,true)
   hit(x,y,w,h,f)
  }
@@ -168,73 +192,137 @@ class Game{
   rect(x,y,w,67,0x182744,9);text(options[i-4].uppercase(),x+15,y+41,21,0xdce6f6)
   text(option(i).uppercase(),x+w-59,y+42,23,LIME,1,true)
   text("+",x+w-14,y+42,24,PAPER,1)
-  hit(x,y,w,67){pref[i]=(pref[i]+1)%values[i-4].size;save()}
+  hit(x,y,w,67){pref[i]=(pref[i]+1)%values[i-4].size;this@Game.save()}
  }
- fun Art.header(title:String){
-  rect(0,0,sw,sh,INK);rect(0,0,sw,89,0x101f39)
-  key(28,19,118,52,"BACK"){back()}
-  text(title,169,62,45,PAPER,0,true)
-  text("RIFTRUSH    /    V45",sw-35,57,24,LIME,2,true)
- }
+ fun Art.header(title:String)=shell(title)
  fun preview()=Fighter(0,hero,pref[2],pref[3]).also{
-  it.aim=-.15+sin(clock*1.85)*.08
+  it.suit=style;it.evo=tier;it.aim=-.15+sin(clock*1.85)*.08
   it.slot=slot-2
  }
+ var pin="";var ip="";var ipEntry=false
+ var cap=8;var teamA=2;var teamB=2;var flags=0;var gren=2
+ val limit get()=if(pref[4]==1)teamA+teamB else cap
+ val style get()=pref[21+hero]
+ val tier get()=pref[27]
+ val modes=listOf("FREE FOR ALL","TEAM BATTLE","GUN LADDER","DUEL","ZOMBIE")
+ fun Art.shell(title:String){
+  rect(0,0,sw,640,INK)
+  for(i in 0..20){val x=i*96-(clock*16)%96;line(x,0,x-216,640,1,0x172640)}
+  text(title,38,67,47,PAPER,0,true)
+  rect(40,83,sw-80,2,0x345050);rect(40+(sw-230)*(.5+.5*sin(clock)),81,150,5,LIME)
+  key(sw-175,18,140,50,"BACK"){back()}
+ }
  fun Art.home(){
-  liveSky(map,0.0,0.0,sw,sh,clock);rect(0,0,sw,sh,INK,0,86)
-  val split=sw*.49
-  poly(INK,0,0,split+75,0,split-83,sh,0,sh)
-  poly(LIME,split+75,0,split+90,0,split-68,sh,split-83,sh)
-  val hx=sw*.73
-  for(i in 0..4)line(hx-174,483+i*9,hx+136,483+i*9,6,INK)
-  save();at(hx,490.0);scale(8.45,8.45);hero(preview(),clock,true);restore()
-  panel(hx-175,520.0,350.0,73.0,INK)
-  text(heroes[hero].name.uppercase(),hx-148,568,39,PAPER,0,true)
-  text(heroes[hero].skill,hx+142,565,23,LIME,2)
-  
-  val w=min(408.0,split-112)
-  val x=54.0
-  text("RISHAV CHAURASIYA    /    V45",x,59,23,LIME)
-  text("RIFT",x-4,158,100,PAPER,0,true);text("RUSH",x+142,158,100,LIME,0,true)
-  text("SIX ARENAS     //     JET LEAGUE",x,195,19,0x96a9c9)
-  key(x,237,w,83,"MULTIPLAYER",true,39){nav("multiplayer")}
-  key(x,332,w,78,"PRACTICE",false,35){nav("practice")}
-  key(x,425,w*.48,65,"HEROES"){nav("heroes")}
-  key(x+w*.51,425,w*.49,65,"ARMORY"){nav("armory")}
-  key(x,505,w,56,"SETTINGS",false,23){nav("settings")}
-  text("ANDROID     /     45.0.0013",x,609,17,0x91a7cb)
-  key(sw-201,23,170,50,"ARENA  0"+(map+1)+"  >",false,20){map=(map+1)%6;save()}
+  liveSky(map,0.0,0.0,sw,640.0,clock)
+  rect(0,0,sw,640,INK,0,102)
+  rect(0,0,sw,86,INK,0,236)
+  text("RIFTRUSH",34,62,52,PAPER,0,true);text("V45",238,57,29,LIME,0,true)
+  text("RISHAV CHAURASIYA    /    45.0.0014",sw*.51,51,21,ICE,1)
+  key(sw-204,16,173,54,"SETTINGS"){nav("settings")}
+  val x=sw*.50
+  for(i in 0..47){
+   val phase=i*PI/24+clock*.32
+   val z=sin(phase)
+   val px=x+188*cos(phase);val py=481+z*22
+   dot(px,py,2+z,LIME,140)
+   if(i%6==0)rect(px,py-(clock*95+i*18)%286,3,11,LIME,1,140)
+  }
+  for(i in 0..3)rect(x-180-i*16,480+i*7,360+i*32,3,LIME,0,190-i*39)
+  save();at(x-23,476.0);scale(7.1,7.1);hero(preview(),clock,true);restore()
+  panel(32.0,142.0,304.0,212.0,INK)
+  text("ACTIVE HERO",65,188,22,LIME)
+  text(heroes[hero].name.uppercase(),60,246,54,PAPER,0,true)
+  key(52,274,245,55,"CHANGE HERO"){nav("heroes")}
+  key(34,373,272,66,"CUSTOMIZE",true){nav("studio")}
+  key(sw-304,155,265,58,"ARMORY"){nav("armory")}
+  key(sw-320,225,285,57,zones[map].name.uppercase()+"   >"){map=(map+1)%8;this@Game.save()}
+  rect(0,522,sw,118,INK,0,232)
+  key(32,541,sw*.44,80,"PRACTICE",false,34){nav("practice")}
+  key(sw*.46+34,541,sw*.54-66,80,"MULTIPLAYER",true,36){nav("multiplayer")}
+ }
+ fun Art.studio(){
+  shell("HERO LAB")
+  val h=hero
+  save();at(sw*.24-20,495.0);scale(6.9,6.9);hero(preview(),clock,true);restore()
+  key(38,535,sw*.39,65,heroes[h].name.uppercase()+"   >"){hero=(hero+1)%6}
+  val names=listOf("SUIT","HEADGEAR","SKIN","MUSTACHE","EXPRESSION","CAPE","BOOTS")
+  val sizes=listOf(8,5,4,3,2,2,8)
+  for(i in names.indices){
+   val n=(style shr (i*3)) and 7
+   key(sw*.5,112+i*61,sw*.47,52,names[i]+"     /     "+if(n==0)"ORIGINAL" else "0$n",false,22){
+    pref[21+h]=(style and (7 shl (i*3)).inv()) or (((n+1)%sizes[i]) shl (i*3));this@Game.save()
+   }
+  }
+  key(sw*.5,549,sw*.47,62,"SAVE HERO",true){nav("home")}
+ }
+ fun Art.join(){
+  shell(if(online)"JOIN ONLINE" else "JOIN HOTSPOT")
+  val x=sw*.5-275
+  text(if(ipEntry)"HOST IPv4 ADDRESS" else "SIX DIGIT ROOM PIN",sw*.5,131,25,ICE,1)
+  if(ipEntry)text(ip,sw*.5,209,52,LIME,1,true)else for(i in 0..5){
+   rect(x+i*93,153,82,74,0x203452,9);text(pin.getOrNull(i)?.toString()?:"–",x+i*93+41,207,48,LIME,1)
+  }
+  val keys="123456789.0<"
+  for(i in keys.indices){
+   val k=keys[i];if(k=='.'&&!ipEntry)continue
+   key(x+i%3*185,248+i/3*68,176,59,k.toString(),false,29){
+    if(ipEntry)ip=if(k=='<')ip.dropLast(1) else (ip+k).take(15)
+    else pin=if(k=='<')pin.dropLast(1) else (pin+k).take(6)
+   }
+  }
+  if(!online)key(26,260,205,60,if(ipEntry)"EDIT PIN" else "HOST IP"){ipEntry=!ipEntry}
+  key(x,535,546,71,if(!online&&!ipEntry&&ip.isEmpty())"NEXT" else "JOIN ROOM",true){
+   if(pin.length!=6){ipEntry=false;info("Enter six digits")}
+   else if(!online&&ip.isEmpty())ipEntry=true
+   else if(!online&&(ip.split('.').size!=4||ip.split('.').any{(it.toIntOrNull()?:-1) !in 0..255}))info("Check the host address")
+   else connect(false,pin,ip)
+  }
+ }
+ fun Art.selectArena(practice:Boolean){
+  shell(if(practice)"TRAINING DECK" else "BATTLE NETWORK")
+  if(!practice){
+   key(38,113,sw*.28,65,"ONLINE",online){online=true}
+   key(sw*.3+30,113,sw*.28,65,"HOTSPOT",!online){online=false}
+   key(sw*.62,113,sw*.35,65,"JOIN ROOM   >",true){pin="";ip="";ipEntry=false;nav("join")}
+  }else for(i in modes.indices)key(30+i*(sw-60)/5,113,(sw-60)/5-6,65,modes[i],drill==i,21){drill=i}
+  val w=sw*.52
+  rect(35,202,w,276,INK)
+  liveSky(map,35.0,202.0,w,276.0,clock)
+  rect(35,403,w,75,INK,0,224)
+  text(zones[map].name.uppercase(),54,448,35,PAPER,0,true)
+  key(w-145,414,155,53,"0${map+1} / 08   >"){map=(map+1)%8;this@Game.save()}
+  hit(35,202,w,196){map=(map+1)%8;this@Game.save()}
+  text(zones[map].hint,38,520,24,ICE)
+  val x=w+66;val a=sw-x-34
+  if(practice){
+   if(drill==3)key(x,207,a,67,"ONE RIVAL",true){} else change(6,x,207.0,a);change(7,x,288.0,a);change(8,x,369.0,a)
+   text(if(drill==3)"DUEL   /   1 VS 1" else "Most eliminations wins",x,484,24,LIME)
+  }else{
+   key(x,202,a,67,if(pref[4]==1)"TEAM VS TEAM" else "FREE FOR ALL",false,26){pref[4]=1-pref[4]}
+   key(x,282,a,68,"ROOM RULES    >",false,26){nav("rules")}
+   text(if(pref[4]==1)"$teamA VS $teamB" else "$cap PLAYERS",x,402,32,LIME,0,true)
+   text(option(8)+" HP     /     $gren GRENADES",x,444,22,PAPER)
+  }
+  key(36,542,w,66,"MATCH TIME      $minutes MIN"){minutes=when(minutes){3->5;5->10;else->3}}
+  key(x,542,a,66,if(practice)"START PRACTICE" else "HOST ROOM",true,28){if(practice)practice()else connect(true)}
+ }
+ fun Art.rules(){
+  shell("ROOM RULES")
+  val w=(sw-85)/2
+  for(i in 0..1)key(35+i*(w+15),111,w,58,if(i==0)"FREE FOR ALL" else "TEAM VS TEAM",pref[4]==i){pref[4]=i}
+  if(pref[4]==1){
+   key(35,191,w,62,"A    /    $teamA SLOTS"){teamA=teamA%4+1}
+   key(50+w,191,w,62,"B    /    $teamB SLOTS"){teamB=teamB%4+1}
+  }else key(35,191,sw-70,62,"LIMIT    $cap PLAYERS"){cap=if(cap==8)2 else cap+1}
+  change(8,35.0,268.0,w)
+  key(w+50,268,w,66,"GRENADES   $gren"){gren=(gren+1)%5}
+  for(i in 0..3){
+   val on=flags and (1 shl i)!=0
+   key(35+(i%2)*(w+15),350+i/2*78,w,65,listOf("INFINITE FLIGHT","LOADOUT ONLY","ONE GUN SLOT","UNLIMITED AMMO")[i]+if(on)"    ON" else "    OFF",on){flags=flags xor (1 shl i)}
+  }
+  key(35,536,sw-70,67,"APPLY RULES",true){nav("multiplayer")}
  }
 
- fun Art.selectArena(practice:Boolean){
-  header(if(practice)"PRACTICE" else "MULTIPLAYER")
-  val w=sw*.58-38
-  for(i in 0..5){
-   val x=32+i%2*(w/2);val y=114.0+i/2*141;val a=w/2-13
-   rect(x-3,y-3,a+6,132,if(i==map)LIME else 0x243454,4)
-   liveSky(i,x,y,a,126.0,clock);rect(x,y+81,a,45,INK,0,209)
-   text(zones[i].name.uppercase(),x+12,y+113,28,if(i==map)LIME else PAPER,0,true)
-   if(i==map)panel(x+a-55,y,55.0,32.0,LIME)
-   if(i==map)text("ON",x+a-28,y+23,20,INK,1,true)
-   hit(x,y,a,126){map=i;save()}
-  }
-  text(zones[map].hint.uppercase(),34,581,24,LIME)
-  val x=sw*.58+3;val a=sw-x-30
-  if(practice){
-   key(x,103,a*.65,55,listOf("KO RACE","TIMED SCORE","GUN LADDER","ONE LIFE")[drill],true,22){drill=(drill+1)%4}
-   key(x+a*.66,103,a*.34,55,"$minutes MIN",false,21){minutes=when(minutes){5->10;10->1;1->3;else->5}}
-   for(i in 4..8)if(i!=5||drill==0||drill==2)change(i,x,167.0+(i-4)*71,a)
-   else text(if(drill==1)"Most KOs at the buzzer" else "Last side standing",x+14,280,23,ICE)
-   key(x,527,a,78,"START TRAINING",true,30){practice()}
-  }else{
-   key(x,114,a*.49,62,"ONLINE",online){online=true}
-   key(x+a*.5,114,a*.5,62,"HOTSPOT",!online){online=false}
-   for((k,i) in listOf(4,5,8).withIndex())change(i,x,192.0+k*76,a)
-   text(if(online)"Host with a PIN  /  2–8 players" else "Same Wi-Fi  /  Host IP + PIN",x,456,23,ICE)
-   key(x,480,a,64,"CREATE ROOM",true,28){connect(true)}
-   key(x,554,a,60,"JOIN ROOM",false,26){ask(!online)}
-  }
- }
  fun Art.customize(){
   val suits=screen=="heroes";header(if(suits)"CHOOSE HERO" else "ARMORY")
   val side=sw*.51
@@ -242,29 +330,30 @@ class Game{
    for(i in 0..5){
     val x=30+(i%2)*(side-28)/2;val y=115.0+(i/2)*167;val w=(side-28)/2-10
     rect(x,y,w,153,if(i==hero)LIME else 0x192a49,9)
-    save();at(x+70,y+129);scale(2.0,2.0);hero(Fighter(0,i,pref[2],pref[3]),clock,true);restore()
+    save();at(x+70,y+129);scale(2.0,2.0);hero(Fighter(0,i,pref[2],pref[3]).also{it.suit=pref[21+i]},clock,true);restore()
     text(heroes[i].name.uppercase(),x+w-14,y+78,28,if(i==hero)INK else PAPER,2,true)
     text(heroes[i].skill,x+w-14,y+106,18,if(i==hero)INK else ICE,2)
-    hit(x,y,w,153){hero=i;save()}
+    hit(x,y,w,153){hero=i;this@Game.save()}
    }
   }else{
    key(30,108,(side-45)*.5,52,"PRIMARY",slot==2){slot=2}
    key(side*.5+15,108,(side-45)*.5,52,"SPARE",slot==3){slot=3}
-   for(i in page*12 until min(32,page*12+12)){
+   for(i in page*12 until min(52,page*12+12)){
     val x=30+i%3*(side-28)/3;val y=177.0+(i%12/3)*112;val w=(side-28)/3-9
     rect(x,y,w,103,if(pref[slot]==i)LIME else 0x192a49,8)
-    save();at(x+w*.5-26,y+38);scale(3.4,3.4);gun(i,ink(i));restore()
+    save();at(x+w*.5-26,y+38);scale(3.4,3.4);gun(i,ink(i+tier*3));evolve(i,tier,clock,ink(i+tier*3));restore()
     text(guns[i].name.uppercase(),x+w*.5,y+90,22,if(pref[slot]==i)INK else PAPER,1,true)
-    hit(x,y,w,103){val other=5-slot;if(pref[other]==i)pref[other]=pref[slot];pref[slot]=i;save()}
+    hit(x,y,w,103){val other=5-slot;if(pref[other]==i)pref[other]=pref[slot];pref[slot]=i;this@Game.save()}
    }
   }
   val cx=(side+sw)/2
   rect(side+16,114,sw-side-42,406,0x11203b,12)
   save();at(cx-26,379.0);scale(4.95,4.95);hero(preview(),clock,true);restore()
+  if(!suits)key(side+30,119,sw-side-70,48,if(tier==0)"STANDARD   >" else "EVO $tier   /   "+themes[pref[slot]%5]+"   >"){pref[27]=(tier+1)%4;this@Game.save()}
   val g=guns[pref[slot]]
   text(if(suits)heroes[hero].name.uppercase() else g.name.uppercase(),cx,441,48,LIME,1,true)
   text(if(suits)listOf("Dash forward 155 units","Block hits for 2.65 seconds","Restore up to 82 HP","Boost fire rate for 4 seconds","Refill jets and gain brief armor","Reload and gain a grenade")[hero] else "${g.dmg} DMG    /    ${g.mag} ROUNDS    /    ${(60/g.delay).toInt()} RPM",cx,485,23,PAPER,1)
-  if(!suits)key(side+16,536,190,70,"PAGE ${page+1} / 3"){page=(page+1)%3}
+  if(!suits)key(side+16,536,190,70,"PAGE ${page+1} / 5"){page=(page+1)%5}
   key(side+16+(if(suits)0 else 200),536,sw-side-42-(if(suits)0 else 200),70,"EQUIP",true,30){nav("home")}
  }
  fun Art.lobby(){
@@ -272,7 +361,7 @@ class Game{
   val l=link?:return
   if(pending){text("CONNECTING...",sw*.5,320,43,LIME,1,true);return}
   val w=sw*.49-40
-  sky(state.map,32.0,128.0,w,227.0)
+  liveSky(state.map,32.0,128.0,w,227.0,clock)
   rect(32,293,w,62,INK,0,205);text(state.zone.name.uppercase(),48,338,36,PAPER,0,true)
   text("ROOM PIN",36,405,24,ICE)
   text(l.code,32,485,86,LIME,0,true)
@@ -282,10 +371,16 @@ class Game{
    val y=166+k*43
    rect(sw*.54,y,sw*.42,38,0x1c2d48)
    text((if(state.teams)if(p.side==0)"A   " else "B   " else "")+heroes[p.hero].name+"  #"+(p.id+1)+(if(p.id==id)"    YOU" else ""),sw*.54+15,y+28,23,if(p.id==id)LIME else PAPER)
+   if(host&&state.teams)hit(sw*.54,y,sw*.42,38){
+    val others=state.people.filter{it.side!=p.side}
+    if(others.size>=(if(p.side==0)teamB else teamA))others.first().side=p.side
+    p.side=1-p.side
+   }
   }
-  val ready=state.people.size>=2
+  text("${state.duration/60} MIN    ${state.people.size}/${state.limit}"+if(host&&state.teams)"    TAP TO SWITCH TEAM" else "",35,590,20,LIME)
+  val ready=state.people.size>=2&&(!state.teams||state.people.map{it.side}.distinct().size==2)
   key(sw*.54,536,sw*.42,72,if(!host)"WAITING FOR HOST" else if(ready)"START MATCH" else "INVITE FRIENDS",host&&ready,28){
-   if(ready&&host){if(state.teams)state.people.forEachIndexed{i,p->p.side=i%2};enter();sync=0.0}
+   if(ready&&host){enter();sync=0.0}
   }
  }
  fun Art.match(){
@@ -297,7 +392,7 @@ class Game{
   focusX+=(x-focusX)*.26;focusY+=(y-focusY)*.26
   focusX=focusX.coerceIn(me.x-w+252/k,me.x-252/k);focusY=focusY.coerceIn(me.y-h+130/k,me.y-190/k)
   save();scale(k,k);arena(m,me,focusX,focusY,w,h,pref[13]==1);restore()
-  if(paused||screen=="result"){
+  if(paused&&!editing||screen=="result"){
    val done=screen=="result"
    rect(0,0,sw,sh,INK,0,207)
    text(if(done)when(m.win){-1->"DRAW";me.side->"VICTORY";else->"DEFEAT"}else if(link!=null)"LIVE MATCH" else "PAUSED",sw*.5,111,63,LIME,1,true)
@@ -305,62 +400,98 @@ class Game{
     text((if(m.teams)if(p.side==me.side)"ALLY   " else "FOE   " else "")+heroes[p.hero].name.uppercase()+" #"+(p.id+1)+(if(p.id==id)"   YOU" else ""),sw*.5-224,174+i*41,26,if(p.id==id)LIME else PAPER)
     text("${p.kills} K    /    ${p.deaths} D",sw*.5+224,174+i*41,25,PAPER,2)
    }
+   if(!done){
+    key(20,174,202,60,"EDIT CONTROLS"){editing=true;reset()}
+    if(link==null||host)key(20,253,202,60,"+ 1 MINUTE"){m.duration+=60}
+   }
    key(sw*.5-370,530,220,65,"EXIT"){leave()}
    if(!done)key(sw*.5-113,530,226,65,"SETTINGS"){fromRound=true;nav("settings")}
    key(sw*.5+150,530,220,65,if(done)"HOME" else "RESUME",true){if(done)leave()else back()}
    return
   }
-  val size=.85+.15*pref[15]
-  save();at(30.0,22.0);scale(size,size);rect(0,0,234,72,INK,9,224)
-  text("HP",12,29,19,PAPER);text(me.hp.toString(),216,29,19,PAPER,2)
-  rect(48,15,126,12,0x475468,3);rect(48,15,126.0*me.hp/m.health,12,LIME,3)
-  text("JET",12,56,19);rect(48,43,165,10,0x475468,3);rect(48,43,165*me.fuel/100,10,ICE,3);restore()
   val time=max(0,ceil(m.duration-m.t).toInt())
-  rect(sw*.5-128,16,256,57,INK,8,220)
-  text("${time/60}:"+(time%60).toString().padStart(2,'0'),sw*.5-69,56,33,PAPER,1,true)
-  text(if(m.teams)"A ${m.points[0]}  •  ${m.points[1]} B" else "${me.kills}  /  ${m.goal} KO",sw*.5+45,54,26,LIME,1)
-  hit(sw*.5-128,16,256,57){back()}
-  rect(sw-264,20,158,76,INK,6,207)
-  for(b in m.decks)line(sw-257+b.x*.08,23+b.y*.083,sw-257+b.end*.08,23+b.y*.083,1.6,0x7992ad)
-  for(p in state.people)if(p.hp>0)dot(sw-257+p.x*.08,23+p.y*.083,if(p==me)4 else 3,if(p==me)LIME else if(p.side==me.side)ICE else HOT)
-  key(sw-93,21,63,63,"II",false,30){back()}
-  if(me.hp<=0)text(if(m.mode==3)"ELIMINATED" else "RESPAWN   "+ceil(me.dead).toInt(),sw*.5,sh*.48,41,PAPER,1,true)
-  for(i in 0..1){
-   val a=if(i==0)left else right;val c=if(i==0)ICE else LIME
-   dot(a,bottom,radius+2,PAPER,126);dot(a,bottom,radius,INK,171)
-   val sx=a+radius*.72*(if(i==0)mx else ax);val sy=bottom+radius*.72*(if(i==0)my else ay)
-   dot(sx,sy,32,c,195);dot(sx,sy,28,INK,214)
-   line(sx-10,sy,sx+10,sy,3,PAPER);if(i==1)line(sx,sy-10,sx,sy+10,3,PAPER)
-  }
-  if(pad.fire){
-   val tx=(me.x+3*me.dir-focusX+cos(pad.aim)*92)*k;val ty=(me.handY-focusY+sin(pad.aim)*92)*k
-   dot(tx,ty,5,PAPER);dot(tx,ty,2,HOT)
-  }
-  val bw=min((sw-4*radius-180)/3,166.0*size)
-  fun bar(i:Int,s:String,f:()->Unit){key(sw*.5+(i-1.5)*bw,sh-91,bw-4,68,s,i==1,21,f)}
-  bar(0,"FRAG   ${me.frags}"){pad.tap(3)}
-  bar(1,if(me.reload>0)"RELOADING" else me.gun.name.uppercase()+"   "+me.ammo[me.slot]){pad.tap(2)}
-  bar(2,"SWAP   "+guns[if(me.slot==0)me.spare else me.first].name.uppercase()){pad.tap(1)}
-  key(sw*.5-70,79,140,40,"SCORES",false,17){back()}
-  key(right-56,bottom-radius-136,112,46,"EMOTE",false,18){pad.tap(5)}
-  key(left-56,bottom-radius-136,112,46,"DROP",false,18){dropTime=clock+.25}
+  val edit=editing
   val rack=m.near(me)
-  if(rack>=0)key(sw*.5-125,sh-159,250,54,"TAKE "+guns[m.loot(rack)].name.uppercase(),true,22){pad.tap(6)}
-  key(left-69,bottom-radius-82,138,58,if(pad.squat)"STAND" else "CROUCH",pad.squat,21){pad.squat=!pad.squat}
-  key(right-69,bottom-radius-82,138,58,if(me.skill>0)"${ceil(me.skill).toInt()} SEC" else heroes[me.hero].skill,me.skill<=0,21){pad.tap(4)}
+  for(i in labels.indices){
+   val j=40+i*5;val pos=place(i);val x=pos.first;val y=pos.second
+   val z=zoom(i);val a=255-50*pref[j+3]
+   if(!edit&&(pref[j+4]==1||i==6&&(rack<0||m.flags and 2!=0)||i==9&&m.flags and 4!=0))continue
+   val col=if(edit&&i==chosen)LIME else if(pref[140+i]==1)0 else INK
+   val fg=if(col==LIME)INK else PAPER
+   val w=width(i);val h=height(i)
+   save();at(x,y);scale(z,z)
+   if(i in 0..1){
+    dot(0,0,radius,col,a*3/4)
+    dot((if(i==0)mx else ax)*radius*.69,(if(i==0)my else ay)*radius*.69,29,if(i==0)ICE else LIME,a)
+   }else rect(-w/2,-h/2,w,h,col,9,a)
+   if(edit)text(labels[i],0,7,19,fg,1,true)
+   else when(i){
+    0,1->text(if(i==0)"MOVE" else "AIM",0,6,16,INK,1)
+    2->{text("HP  ${me.hp}     JET  ${me.fuel.toInt()}",0,-6,19,fg,1)
+     rect(-87,4,174.0*me.hp/m.health,7,LIME,2,a);rect(-87,16,174*me.fuel/100,6,ICE,2,a)}
+    3->text("${time/60}:"+ (time%60).toString().padStart(2,'0')+"     "+if(m.teams)"A ${m.points[0]}   B ${m.points[1]}" else "${me.kills} KO",0,9,26,LIME,1,true)
+    4->{for(b in m.decks)line(-72+b.x*.08,-34+b.y*.083,-72+b.end*.08,-34+b.y*.083,1.5,0x7391b2)
+     for(p in m.people)if(p.hp>0)dot(-72+p.x*.08,-34+p.y*.083,4,if(p==me)LIME else if(p.side==me.side)ICE else HOT)}
+    else->text(when(i){
+     6->"TAKE "+guns[m.loot(rack)].name.uppercase()
+     7->"FRAG  "+me.frags
+     8->if(me.reload>0)"LOADING" else me.gun.name.uppercase()+"  "+me.ammo[me.slot]
+     9->"SWAP   "+guns[if(me.slot==0)me.spare else me.first].name.uppercase()
+     10->if(pad.squat)"STAND" else "CROUCH"
+     11->if(me.skill>0)"${ceil(me.skill).toInt()} SEC" else heroes[me.hero].skill
+     else->labels[i]},0,7,20,fg,1,true)
+   }
+   restore()
+   if(!edit&&i>=3&&i!=4)hit(x-w*z/2,y-h*z/2,w*z,h*z){
+    when(i){3,5,14->back();6->pad.tap(6);7->pad.tap(3);8->pad.tap(2);9->pad.tap(1);10->pad.squat=!pad.squat;11->pad.tap(4);12->pad.tap(5);13->dropTime=clock+.25;15->{bag=!bag}}
+   }
+  }
+  if(edit){
+   val top=if(place(chosen).second>320)4 else 566
+   val j=40+chosen*5
+   for((i,s) in listOf(labels[chosen]+" >", "SIZE -","SIZE +","ALPHA","BLACK",if(pref[j+4]==1)"SHOW" else "HIDE","RESET","DONE").withIndex()){
+    key(i*sw/8,top,sw/8-3,68,s,i==7,18){
+     when(i){0->chosen=(chosen+1)%labels.size;1->pref[j+2]=max(-4,pref[j+2]-1);2->pref[j+2]=min(6,pref[j+2]+1);3->pref[j+3]=(pref[j+3]+1)%5;4->pref[140+chosen]=1-pref[140+chosen];5->pref[j+4]=1-pref[j+4];6->pref.fill(0,40,160);7->{editing=false;paused=true;this@Game.save()}}
+    }
+   }
+  }else{
+   if(bag)text("KIT    /    "+me.gun.name+"    "+me.ammo[me.slot]+"     FRAGS   "+me.frags,sw*.5,152,24,LIME,1)
+   if(me.hp<=0)text("RESPAWN   "+ceil(me.dead).toInt(),sw*.5,sh*.48,41,PAPER,1,true)
+   if(pad.fire)dot((me.x+me.dir*3-focusX+cos(pad.aim)*92)*k,(me.handY-focusY+sin(pad.aim)*92)*k,5,LIME)
+  }
  }
+ var editing=false;var chosen=0;var drag=-1;var bag=false
+ val labels=listOf("MOVE","AIM","STATUS","SCORE","MAP","II","PICKUP","FRAG","RELOAD","SWAP","CROUCH","POWER","EMOTE","DROP","SCORES","BAG")
+ fun width(i:Int)=when(i){0,1->radius*2;2,3->208.0;4->164.0;5->63.0;6,8,9->185.0;else->116.0}
+ fun height(i:Int)=when(i){0,1->radius*2;4->80.0;else->58.0}
+ fun zoom(i:Int)=(1+pref[42+i*5]*.1)*(if(i>1).85+.15*pref[15] else 1.0)
+ fun place(i:Int):Pair<Double,Double>{
+  val j=40+i*5;val z=zoom(i)
+  val x=when(i){0,10,13,15->left;1,6,7,11->right;12->right+if(right>sw/2)-183 else 183;2->147.0;4->sw-206;5->sw-60;8->sw/2-108;9->sw/2+108;else->sw/2}
+  val base=bottom-45
+  val y=when(i){0,1->base;2,3,4,5->56.0;6,10->base-radius-44;7,15->595.0;8,9->584.0;11,13->base-radius-114;12->max(144.0,base-radius-184);else->130.0}
+  val a=if(pref[j]==0)x else sw*pref[j]/1000
+  val b=if(pref[j+1]==0)y else sh*pref[j+1]/1000
+  return a.coerceIn(width(i)*z/2,sw-width(i)*z/2) to b.coerceIn(height(i)*z/2,sh-height(i)*z/2)
+ }
+
  fun render(r:Art,w:Double,h:Double){
   sw=w;sh=h;buttons.clear()
   with(r){
+   val slide=if(screen=="play"||screen=="result")0.0 else (1-(clock-opened)/.28).coerceIn(0.0,1.0)
+   if(slide>0){rect(0,0,sw,sh,INK);save();at(65*slide*slide*slide,0.0)}
    when(screen){
     "home"->home()
+    "join"->join()
+    "studio"->studio()
+    "rules"->rules()
     "heroes","armory"->customize()
     "multiplayer","practice"->selectArena(screen=="practice")
     "settings"->{
      header("SETTINGS")
      val a=(w-84)/3
      for(i in 9..19)change(i,30+((i-9)%3)*(a+12),119.0+(i-9)/3*87,a)
-     key(30+(a+12)*2,380,a,67,"RESET",false){layout=0;for(i in 9..19)pref[i]=1;save()}
+     key(30+(a+12)*2,380,a,67,"RESET",false){layout=0;for(i in 9..19)pref[i]=1;this@Game.save()}
      key(sw-315,481,282,58,"LAYOUT  "+listOf("LOW","MID","HIGH")[layout]){layout=(layout+1)%3}
      text("RISHAV CHAURASIYA    /    CREATOR",32,522,25,LIME)
      text("Tap to change  •  Hold up to fly  •  Pull down to drop  •  Tap weapon to reload",32,566,22)
@@ -368,6 +499,7 @@ class Game{
     "lobby"->lobby()
     "play","result"->match()
    }
+   if(slide>0){restore();rect(0,0,5,sh,LIME,0,(slide*240).toInt())}
    if(clock<noteUntil){rect(sw*.5-292,94,584,60,INK,10);text(notice,sw*.5,134,25,ICE,1)}
   }
  }

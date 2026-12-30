@@ -49,11 +49,11 @@ class Desktop(val width:Int,val height:Int):Art(){
 fun main(){
  val a=Game();a.clock=1.0
  val d=Desktop(1280,640)
- for(s in listOf("home","settings","heroes","armory","practice","multiplayer")){
-  a.nav(s);a.render(d,1280.0,640.0);d.write("out/"+s+".png")
+ for(s in listOf("home","settings","heroes","armory","practice","multiplayer","studio","rules","join")){
+  a.nav(s);a.clock=1.2;if(s=="armory")a.pref[27]=3;a.render(d,1280.0,640.0);d.write("out/"+s+".png")
  }
- for(i in 0..5){
-  a.map=i;a.hero=i;a.practice()
+ for(i in 0..7){
+  a.map=i;a.hero=i%6;a.practice()
   repeat(42){a.step(STEP)}
   val p=a.state.people.first()
   a.pad.fire=true;a.pad.squat=i==2;a.pad.y=if(i==4)-.95 else 0.0

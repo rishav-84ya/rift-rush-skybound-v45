@@ -22,6 +22,7 @@ abstract class Art{
  }
  fun gun(id:Int,c:Int,k:Double=0.0){
   val g=guns[id];val l=g.len-k
+  if(id>=32){rect(2,-5,l*.48,5,INK,1);rect(3,-5,l*.32,2,c);if(id in 44..47)dot(7,6,5,INK);if(id==41)rect(5,-9,14,5,INK,2)}
   val metal=0x657386
   rect(-6,-3,l+6,6,INK,1)
   rect(-4,-2,l-3,3,c)
@@ -39,12 +40,17 @@ abstract class Art{
   rect(-2,0,4,6,INK);rect(-4,-3,l-9,.9,PAPER)
  }
  fun hero(p:Fighter,t:Double,focus:Boolean=false){
-  val h=heroes[p.hero];val c=h.suit;val a=ink(p.gunId);val deep=mix(c,INK,.54);val shine=mix(c,PAPER,.55)
+  val h=heroes[p.hero];val c=if(p.part(0)==0)h.suit else inks[p.part(0)];val a=ink(p.gunId+p.evo*3);val deep=mix(c,INK,.54);val shine=mix(c,PAPER,.55)
   val f=p.dir;val walk=if(p.ground&&abs(p.vx)>8&&!p.squat)sin(p.stride) else 0.0
   val low=p.squat;val hip=if(low)-10.0 else -21.0
   save();at(p.x,p.y);scale(f.toDouble(),1.0)
   val top=if(low)-20.0 else -33.0
   if(p.ground&&!focus)rect(-14,-1,29,3,INK,1.5,125)
+  if(p.part(5)==1||p.part(5)==0&&p.hero==3){
+   val tail=-16+sin(t*6)*5
+   poly(deep,-6,top,-14,top+3,tail-8,-3,-11,-8,-2,-4)
+   poly(c,-8,top,-12,top+4,tail,-7,-9,-14)
+  }
   val wave=sin(t*5+p.id)*2.2
   // Scarf and energy mantle follow the same neck pivot.
   poly(INK,-4,top,-16,top+1,-24,top-3+wave,-31,top+3+wave,-25,top+3+wave,-29,top+8+wave,-16,top+6,-4,top+8)
@@ -59,7 +65,7 @@ abstract class Art{
     poly(a,u-3,v,u+3,v,u-1,v+e);poly(PAPER,u-2,v,u+2,v,u-1,v+e*.65)
    }
    line(2*s,hip,knee,ky,8,INK);line(2*s,hip,knee,ky,5,if(s==1)deep else 0x27324a)
-   line(knee,ky,u,v-3,7.5,INK);line(knee,ky,u,v-3,5,if(s==1)c else deep)
+   line(knee,ky,u,v-3,7.5,INK);line(knee,ky,u,v-3,5,if(p.part(6)>0)inks[p.part(6)] else if(s==1)c else deep)
    dot(knee,ky,3.6,INK);dot(knee,ky,2.45,if(s==1)shine else c)
    rect(u-3,v-5,9,5,INK,1.2);rect(u-1,v-4,5,2,c,1);rect(u-2,v-1.4,7,.8,a)
   }
@@ -79,13 +85,13 @@ abstract class Art{
    4->{poly(INK,-7,-4,-11,-17,-1,-11,5,-18,7,-6);poly(ICE,-6,-7,-9,-14,-2,-9,4,-15,5,-8)}
    5->{poly(HOT,-7,-4,-16,-7,-11,-10,-17,-14,-6,-13,0,-19,4,-9);poly(a,-6,-8,-12,-12,0,-11,0,-16,4,-9)}
   }
-  val face=listOf(0xffbd83,0xb8754e,0xe99b65,0xffc299,0x975433,0xffb375)[p.hero]
+  val face=if(p.part(2)>0)listOf(0xffdaae,0xda9764,0x834735)[(p.part(2)-1)%3] else listOf(0xffbd83,0xb8754e,0xe99b65,0xffc299,0x975433,0xffb375)[p.hero]
   val hair=listOf(0x341c29,0x151630,0x593125,0x431551,0xece8ed,0x81331e)[p.hero]
   val blink=(t+p.hero*.63)%3.2<.12||p.hit>0
-  val happy=p.mood>0||focus
+  val happy=p.mood>0||p.part(4)==1&&p.hit<=0||focus&&p.part(4)==0&&sin(t*1.2)>0
   rect(-8,-14,19,17,INK,6)
   rect(-6,-12,16,14,face,5)
-  if(p.hero%2==0){
+  if(p.part(1)==1||p.part(1)==0&&p.hero%2==0){
    poly(hair,-8,-4,-11,-14,-6,-12,-7,-17,1,-14,9,-17,11,-12,6,-9,1,-11,-4,-7,-5,-3)
    line(-7,-12,6,-12,2,c)
   }else{
@@ -99,9 +105,12 @@ abstract class Art{
    line(x-2,-9-(if(p.flash>0)1 else 0),x+1,-9,1.1,INK)
   }
   dot(-6,-5,3,INK);dot(-6,-5,2,a)
-  if(p.hero==1||p.hero==5){line(4,-3,0,-2,2,hair);line(4,-3,8,-2,2,hair)}
+  if(p.part(3)==1||p.part(3)==0&&(p.hero==1||p.hero==5)){line(4,-3,0,-2,2,hair);line(4,-3,8,-2,2,hair)}
   if(happy){poly(INK,0,-2,8,-2,5,1,3,1);line(2,-1,6,-1,1,PAPER)}
   else if(p.jet||blink)dot(4,-1,1.4,INK) else line(2,0,6,-.6,1,INK)
+  if(p.part(1)==3){rect(-4,-9,13,6,INK,2);line(-2,-7,7,-6,2,ICE)}
+  if(p.part(1)==4){poly(a,-9,-10,-12,-21,-3,-14,1,-20,5,-14,11,-20,9,-11)}
+  if(p.wound>0){dot(-1,-3,1.3,0xb91b38);dot(3,6,3,0xb91b38);dot(0,8,1.6,0x980e28)}
   if(p.hero==3||p.hero==2)line(-9,-9,-15,-2,4,hair)
   restore()
   val aim=atan2(sin(p.aim),abs(cos(p.aim)))
@@ -111,7 +120,7 @@ abstract class Art{
   save();at(3.0,pivot);rotate(angle)
   val reach=if(p.gun.len<22)6.0 else 13.0
   line(-5,3,reach,3,6,INK);line(-4,3,reach,3,3,deep)
-  gun(p.gunId,a,p.kick)
+  gun(p.gunId,a,p.kick);evolve(p.gunId,p.evo,t,a)
   rect(reach-2,1,5,4,INK,1);rect(reach-1,1,3,2,a)
   if(p.flash>0){
    val x=p.gun.len-p.kick
@@ -151,10 +160,11 @@ abstract class Art{
  }
  fun liveSky(i:Int,x:Double,y:Double,w:Double,h:Double,t:Double){
   save();clip(x,y,w,h)
-  sky(i,x-w*.03+w*.019*sin(t*.39),y-h*.02,w*1.06,h*1.04)
+  sky(i%6,x-w*.03+w*.019*sin(t*.39),y-h*.02,w*1.06,h*1.04)
   at(x,y);scale(w/768,h/341)
+  if(i>=6)rect(0,0,768,341,if(i==6)0x035071 else 0x48158c,0,158)
   when(i){
-   0->for(j in 0..99){
+   0,6->for(j in 0..99){
     val u=(j*128.3+26*t)%768;val v=219+j*43%121+sin(j+t*3)*2
     rect(u,v,7+6*sin(t+j),1.4,PAPER,1,154)
    }
@@ -163,13 +173,14 @@ abstract class Art{
    }
    1->for(j in 0..69){val u=j*115%765;val v=300-j%6*9
     poly(if(j%2==0)0xff6722 else 0xffb229,u,v,u+4,v-16-14*sin(t*8+j),u+11,v)}
+   7->for(j in 1..11){val v=170+sin(t*2+j)*45;dot(j*66,v,8+6*sin(t*3+j),0xbb81ff,138);rect(j*66,v,2,341-v,ICE,1,82)}
    3,4->for(j in 0..75)dot(j*181%767,(j*51+t*48)%340,1.7,PAPER,160)
    else->for(j in 0..44)rect((j*163+t*94)%768,52+j*17%285,22,2,0xffec97,1,105)
   }
   restore()
  }
  fun backdrop(map:Int,w:Double,h:Double,t:Double,x:Double=0.0,y:Double=0.0,detail:Boolean=true){
-  if(detail)liveSky(map,-w*.16*x,-h*.12*y,w*1.16,h*1.12,t) else sky(map,0.0,0.0,w,h)
+  if(detail)liveSky(map,-w*.16*x,-h*.12*y,w*1.16,h*1.12,t) else sky(map%6,0.0,0.0,w,h)
   rect(0,0,w,h,INK,0,65)
   if(detail)for(i in 1..52){
    val a=(i*193+t*(if(map==1)24 else 13))%w
@@ -271,10 +282,44 @@ abstract class Art{
   for(b in m.shots)if(b.frag){dot(b.x,b.y,7,INK);dot(b.x,b.y,4,HOT)}
   else {line(b.x,b.y,b.x-b.vx*.025,b.y-b.vy*.025,3,ink(b.hue));dot(b.x,b.y,2,PAPER)}
   for(b in m.bursts){
+   if(b.n>=4){val r=b.age*155;for(i in 0..11){
+    val angle=i*PI/6+b.age*b.n;val z=sin(angle)*r
+    val k=200/(240+z)
+    dot(b.x+cos(angle)*r*k,b.y-b.age*142+sin(angle*b.n)*r*.48,6*k,inks[b.n])
+   }}
    val r=b.age*(if(b.n==1)205 else 95)
    if(b.n==1)dot(b.x,b.y,r,0xff7434,140)
    for(i in 1..10)dot(b.x+r*sin(i*6.91),b.y+r*cos(i*6.91),max(.3,5-b.age*11),if(b.n==3)ICE else if(i%2==0)PAPER else 0xffb42e)
   }
   restore()
+ }
+}
+
+val themes=listOf("DRAGON","EMBER","TIGER","OX","CRIMSON")
+fun Art.evolve(id:Int,e:Int,t:Double,c:Int){
+ if(e==0)return
+ val length=guns[id].len
+ val count=3+id%4
+ val beat=sin(t*(4+id*.08)+e)
+ when(id%5){
+  0->for(j in 0..4){val y=-4-sin(j+t*5);poly(c,4+j*3,y,2+j*3,y-e-2,7+j*3,y)}
+  1->for(j in 1..5){val h=(j*3+t*10)%8;dot(5+j*2+beat,-3-h,1.2,0xff8239,(255-h*29).toInt())}
+  2->for(j in 0..3)poly(INK,j*4+3,-4,j*4+5,-4,j*4+4+beat,2)
+  3->for(q in listOf(-1,1))poly(c,6,0,1,q*4,-3,q*(6+beat),2,q*2)
+  4->for(j in 0..3)dot(j*4+3,2+(t*6+j*2)%6,1.2,0xcf1837)
+ }
+ for(layer in 0..1)for(i in 0 until count){
+  val angle=t*(1.6+id*.061+e*.7)*(if(e==2)-1 else 1)+i*2*PI/count
+  val z=sin(angle)
+  if((z>0)!=(layer==1))continue
+  val radius=3+e+sin(t*5+i)*.65
+  val k=55/(55-radius*z)
+  val y=cos(angle)*radius*k
+  val x=length*(.52+.07*sin(t*3+i)) 
+  val edge=cos(angle+.55)*radius*k
+  val color=mix(c,if(layer==1)PAPER else INK,.25+.22*z)
+  poly(color,x-6*k,y,x+4*k,edge,x+7*k,edge+1,x-4*k,y+1.4)
+  if(e>1)poly(c,x-5*k,y,x-10*k,y*1.42,x-1,y*.8)
+  if(e==3)dot(x+7*k,edge,k,PAPER)
  }
 }

@@ -3,9 +3,10 @@ export class NativeRelay {
  peers = new Map()
  fetch(request) {
   const host = new URL(request.url).searchParams.get('role')==='host'
-  const slot = host ? 0 : [1,2,3,4,5,6,7].find(i=>!this.peers.has(i))
+  const native14=new URL(request.url).searchParams.get('nova')==='14'
+  const slot = host ? 0 : [1,2,3,4,5,6,7].find(i=>i<this.cap&&!this.peers.has(i))
   if (host ? this.peers.size>0 : (!this.peers.has(0)||!slot||this.locked)) return new Response('Room unavailable',{status:409})
-  if(host)this.locked=false
+  if(host){this.locked=false;this.cap=native14?Math.max(2,Math.min(8,Math.floor(Number(new URL(request.url).searchParams.get('cap'))||8))):8}
   const [client,ws]=Object.values(new WebSocketPair())
   ws.binaryType='arraybuffer'
   ws.accept()
@@ -28,7 +29,7 @@ export class NativeRelay {
    last=now
    const b=data instanceof ArrayBuffer?new Uint8Array(data):null
    if(tokens<0||!b||b.length<2||b.length>(host?16384:64)||
-     (host?b[0]!==5:(!hello?b[0]!==3||b.length!==5:b[0]!==4||b.length!==21))){
+     (host?b[0]!==5:(!hello?b[0]!==3||b.length!==(native14?10:5):b[0]!==4||b.length!==21))){
     drop();ws.close(1008,'Invalid frame');return
    }
    if(host){

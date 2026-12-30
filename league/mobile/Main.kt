@@ -84,16 +84,6 @@ class GameView(val a:Main):View(a){
     sfx.play(samples[n],vol,vol,1,0,if(k>=10).79f+.044f*(k-10) else 1f)
    }
   }
-  game.ask={lan->
-   val group=LinearLayout(a);group.orientation=LinearLayout.VERTICAL;group.setPadding(38,16,38,8)
-   val pin=EditText(a);pin.hint="Six-digit PIN";pin.inputType=InputType.TYPE_CLASS_NUMBER
-   val ip=EditText(a);ip.hint="Host IP shown in room";ip.inputType=InputType.TYPE_CLASS_PHONE
-   if(lan)group.addView(ip)
-   group.addView(pin)
-   AlertDialog.Builder(a).setTitle(if(lan)"Join hotspot" else "Join online").setView(group)
-    .setNegativeButton("Cancel",null).setPositiveButton("Join"){_,_->game.connect(false,pin.text.toString().trim(),ip.text.toString().trim())}.show()
-   Unit
-  }
  }
  // Gate the draw request, never a draw that Android has already started recording.
  private val frames=Choreographer.getInstance()

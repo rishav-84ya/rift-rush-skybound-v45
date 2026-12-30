@@ -4,7 +4,7 @@
 
 # RIFTRUSH V45 · Jet League
 
-**Native Android · Kotlin · 45.0.0013 · 2–8 players**
+**Native Android · Kotlin · 45.0.0014 · 2–8 players**
 
 [Download page](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Android test APK](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [QR code](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [Server health](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
 
@@ -16,18 +16,19 @@ Created by [Rishav Chaurasiya](https://github.com/rishav-84ya)
  
 <p align="center"><img src="docs/play.webp" width="768" alt="Practice footage with jumping, crouching and shooting"><br><em>Scripted Practice run rendered with the Kotlin desktop preview.</em></p>
 
-Pick **Practice** for an offline match against one to seven opponents. Choose Easy, Pro or Expert and play solo or in teams. Tap the lime rule button to cycle modes and set the timer to 1, 3, 5 or 10 minutes. Multiplayer supports solo and team KO races.
+Every round runs for **3, 5 or 10 minutes**. Highest elimination count wins. Equal scores draw. Choose Free for All, Team Battle, Gun Ladder, Duel or Zombie in Practice. Duel fixes the opponent count at one. Zombie puts every opponent on the same melee team.
 
-| Practice rule | Objective |
+**Hero Lab** saves a separate outfit for each hero. In the Armory, cycle Standard and EVO I–III above the preview. The selected tier applies across weapons.
+
+**Edit Controls** on the pause screen lets you drag a control, resize it, change its panel opacity or hide it. Cycle through the labels to recover hidden controls. Only the host can extend a multiplayer timer.
+
+| Training | Room rules |
 | --- | --- |
-| KO Race | Reach the selected elimination goal. |
-| Timed Score | Finish with the most eliminations. |
-| Gun Ladder | Each elimination advances your primary weapon. |
-| One Life | Be the last fighter or team standing. |
+| ![Practice](docs/practice.webp) | ![Rules](docs/rules.webp) |
 
 Look for **ALLY** and **FOE** tags in team matches. Tap **Scores** to compare individual kills and deaths. **Drop** descends through ledges. **Crouch** keeps you on the platform. Near a floating weapon, tap **Take** to equip it. Your scarf and shots follow its color. **Emote** sends a smile. Settings offers three control heights and three camera scales.
 
-<img src="docs/arena.webp" width="100%" alt="The six gameplay arenas rendered from the shared Kotlin draw code">
+<img src="docs/arena.webp" width="100%" alt="The eight gameplay arenas rendered from the shared Kotlin draw code">
 
 | Arena | What to watch |
 | --- | --- |
@@ -38,30 +39,34 @@ Look for **ALLY** and **FOE** tags in team matches. Tap **Scores** to compare in
 | Whiteout | Ice slows braking. Shards descend over marked platforms. |
 | Clockwork | Moving saws patrol the bridges. |
 
+Sunken Spire and Eclipse remix existing scenery with new platform layouts.
+
 The bright platform edges mark the collision surfaces. Fly through them from below or pull down to descend. Shots stop at the platforms. Background scenery stays outside the collision geometry.
 
 ## Pick a loadout
+ 
+![Hero Lab](docs/studio.webp)
 
 | Heroes | Armory |
 | --- | --- |
 | ![Six selectable miniature heroes](docs/heroes.webp) | ![Primary and spare selection](docs/armory.webp) |
-| Kestrel dashes, Vector shields, Spore heals, Quasar boosts fire rate, Glint refuels and Comet rearms. | Choose two of 32 guns. Fire one at a time. Swapping preserves the spare magazine. |
+| Kestrel dashes, Vector shields, Spore heals, Quasar boosts fire rate, Glint refuels and Comet rearms. | Choose two of 52 guns. Fire one at a time. Swapping preserves the spare magazine. |
 
 - **Left stick** runs and flies. Use Crouch to lower your profile without dropping to the next platform.
 - **Right stick** aims in any direction and fires. Settings offers 9%, 16% and 30% activation thresholds.
-- **Bottom row** throws a grenade, reloads the active weapon or swaps guns. The hero button triggers a skill with a 12-second cooldown.
+- **Bottom row** reloads or switches guns. Frag sits under Aim. The hero button triggers a skill with a 12-second cooldown.
 - **Clock** opens the standings. Practice pauses. Multiplayer continues while the panel is open.
 
 ## Play with friends
 
-Install **45.0.0013** on each Android 8.0 or newer phone. This build targets 30 or 60 frames per second and schedules redraws before the Android draw pass. It uses the same test signing certificate as 45.0.0011. The package uses `app.riftrush.league` and installs separately from earlier versions.
+Install **45.0.0014** on each Android 8.0 or newer phone. This build targets 30 or 60 frames per second and schedules redraws before the Android draw pass. It uses the same test signing certificate as 45.0.0011. The package uses `app.riftrush.league` and installs separately from earlier versions.
 
 1. Open Multiplayer and pick **Online** or **Hotspot** on all phones.
-2. The host selects the map, mode, goal and health, then chooses **Create room**.
+2. The host selects the map, mode, time and room rules, then chooses **Host room**.
 3. Online guests select **Join room** and enter the six-digit PIN. Hotspot guests connect to the same local network, then enter the host's local IPv4 address and PIN. The network must allow devices to reach one another.
-4. The host starts the match once everyone has joined. Keep the host phone in the foreground. Closing the host ends the room.
+4. Tap a roster row as host to change sides in a team room. The host starts the match once everyone has joined. Keep the host phone in the foreground. Closing the host ends the room.
 
-The host phone runs the simulation in both modes. Cloudflare relays binary messages for online matches at `/v41/room/<pin>?nova=13`. Local play uses TCP port 45813 and requires no internet server. Private matches assume a trusted host. The PIN is a short invitation code. Use a trusted local network for plaintext hotspot traffic.
+The host phone runs the simulation in both modes. Cloudflare relays binary messages for online matches at `/v41/room/<pin>?nova=14`. Local play uses TCP port 45814 and requires no internet server. Private matches assume a trusted host. The PIN is a short invitation code. Use a trusted local network for plaintext hotspot traffic.
 
 ## Build and verify
 
@@ -81,7 +86,7 @@ For an optional silent gameplay clip, install FFmpeg and run `bash preview.sh re
 
 The signed output is `league/out/RIFTRUSH-V45.apk`. A new checkout generates its own test key. A locally rebuilt APK cannot update a differently signed installation. Use a persistent release key for distribution.
 
-The JVM checks exercise 105 platform landings, 11,552 aim poses, 48 eight-player simulations, touch controls, abilities and a two-client TCP loopback match. The previews use the game's draw calls with a desktop graphics adapter. Physical device performance and mobile network conditions require separate testing.
+The JVM checks exercise 133 platform landings, 18,772 aim poses, 64 eight-player simulations, touch controls, abilities and a two-client TCP loopback match. The previews use the game's draw calls with a desktop graphics adapter. Physical device performance and mobile network conditions require separate testing.
 
 For the Worker use Node.js 22 or newer at the repository root.
 
@@ -93,10 +98,10 @@ npm run check
 
 The Worker serves the direct download from `dist45/RIFTRUSH-V45.apk`. Update the digest in `storm/download.mjs` whenever the APK changes. The older server namespaces remain available for previous builds.
 
-Released test APK, 4,195,464 bytes. SHA-256
+Released test APK, 4,207,752 bytes. SHA-256
 
 ```text
-c06ad3ac66cb560b67c2e6b6b5bc38d1b11fc8ab9e3fda0ef150d1d2b8ffd7c6
+f14136c3742da2ca447a90ca66a51143bf41071f69b62694e899b9fe2f7b7c1f
 ```
 
 Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).

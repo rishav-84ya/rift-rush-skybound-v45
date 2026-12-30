@@ -1,10 +1,10 @@
 package rush
 import kotlin.math.*
 fun main(){
- check(zones.size==6&&heroes.size==6&&guns.size==32)
+ check(zones.size==8&&heroes.size==6&&guns.size==52)
  var total=0
  for((i,z) in zones.withIndex()){
-  val m=Match(i);val p=Fighter(0,i,0,3)
+  val m=Match(i);val p=Fighter(0,i%6,0,3)
   m.add(p)
   for(a in z.decks){
    check(a.x>=0&&a.end<=W&&a.x<a.end)
@@ -17,7 +17,7 @@ fun main(){
   }
   if(i==0){val vent=z.traps.first();p.x=vent.mid;p.y=vent.y;p.ground=true;m.t=4.0;m.hazard(p);check(p.vy<0&&!p.ground)}
   for(j in 0..7){
-   val g=Match(i,5,j%2==0,j%3);g.add(Fighter(0,i,j,j+1))
+   val g=Match(i,5,j%2==0,j%3);g.add(Fighter(0,i%6,j,j+1))
    for(k in 1..7)g.add(Fighter(k,k%6,k,k+1,true))
    check(g.people.map{it.x to it.y}.distinct().size==8)
    repeat(1300){
@@ -27,7 +27,7 @@ fun main(){
    }
   }
  }
- println("PASS $total platform landings, crouch, launch and projectile checks, 48 eight-player runs")
+ println("PASS $total platform landings, crouch, launch and projectile checks, 64 eight-player runs")
  for(i in guns.indices){
   val g=Match(0);val p=Fighter(0,0,i,(i+1)%32);g.add(p)
   for(k in -180..180){
@@ -38,18 +38,27 @@ fun main(){
   check(p.ammo[1]==guns[p.spare].mag)
   p.pad.tap(1);g.shoot(p);check(p.slot==1)
  }
- println("PASS 11552 crouch/standing muzzle transforms, fire and spare ammo")
+ println("PASS 18772 crouch/standing muzzle transforms, fire and spare ammo")
  for(i in heroes.indices){
-  val g=Match(0);val p=Fighter(0,i,0,1);g.add(p)
+  val g=Match(0);val p=Fighter(0,i%6,0,1);g.add(p)
   p.pad.tap(4);g.tick();check(p.skill>0)
   val q=Fighter(1,1,1,2);g.add(q);q.shield=0.0;g.hurt(q,999,p)
   check(q.hp==0&&g.points[0]==1)
   repeat(160){g.tick()};check(q.hp>0)
  }
+ for(e in 0..3){
+  val m=Match(7,3,true);m.flags=15;m.duration=600;m.nades=4
+  val p=Fighter(0,2, guns.indexOfFirst{it.name=="Minigun"},51);p.suit=12345;p.evo=e;m.add(p)
+  val q=Fighter(1,3,1,2);m.add(q);q.shield=0.0;m.hurt(q,500,p)
+  p.pad.fire=true;m.shoot(p);check(p.ammo[0]==180)
+  val d=snapshot(m,true).read();d.readByte();d.readBoolean();val r=decode(d)
+  check(r.people[0].suit==12345&&r.people[0].evo==e&&r.flags==15&&r.duration==600&&r.people[0].ammo[0]==180)
+ }
+ println("PASS EVO elimination, outfit, 180 rounds and room rules round trip")
  val art=Desktop(1510,640)
  for(w in listOf(1136.0,1280.0,1510.0)){
   val a=Game()
-  for(name in listOf("home","armory","heroes","practice","multiplayer","settings","play")){
+  for(name in listOf("home","armory","heroes","practice","multiplayer","settings","join","rules","studio","play")){
    if(name=="play")a.practice()else a.nav(name)
    a.render(art,w,640.0)
    for(b in a.buttons)check(b.x>=0&&b.x+b.w<=w+.001&&b.y+b.h<=641){name}
@@ -70,19 +79,19 @@ fun main(){
   p.pad.tap(5);a.shoot(p);check(p.mood>0)
   val d=snapshot(a,true).read();d.readByte();d.readBoolean();check(decode(d).people.first().gunId==p.gunId)
  }
- for(mode in 0..3){
+ for(mode in 0..4){
   val app=Game();app.drill=mode;app.minutes=1;app.pref[4]=1;app.practice()
-  val m=app.state;check(m.people.count{it.side==0}>=2)
+  val m=app.state;check(m.teams==(mode==1||mode==4))
   val p=m.people[0]
   for(q in m.people.filter{it.side==1}){q.shield=0.0;m.hurt(q,999,p)}
-  if(mode==2)check(p.gunId==2)
-  if(mode==1)m.t=59.999
-  m.tick();if(mode==3||mode==1)check(m.win==0)
+  if(mode==2)check(p.gunId==1)
+  m.points[0]=16;m.tick();check(m.win == -2);m.t=59.999
+  m.tick();check(m.win==0)
   for(dir in listOf(-1,1)){
-   app.touch(2,app.right+1,app.bottom+dir*45,0);check(abs(app.pad.aim-dir*PI/2)<.01);app.touch(2,0.0,0.0,2)
+   app.touch(2,app.right+1,app.place(1).second+dir*45,0);check(abs(app.pad.aim-dir*PI/2)<.01);app.touch(2,0.0,0.0,2)
   }
  }
- println("PASS platform riders on six maps, pickups, emotes, timers, ladder, survival, team sizes and vertical aim")
+ println("PASS platform riders on eight maps, pickups, emotes, timers, ladder, zombies, team sizes and vertical aim")
  val a=Game();val b=Game();a.online=false;b.online=false
  a.practice();repeat(100){a.step(STEP)};java.io.File("out/test.bin").writeBytes(snapshot(a.state,true));a.leave()
  fun waitFor(test:()->Boolean){repeat(380){a.step(.02);b.step(.02);if(test())return;Thread.sleep(9)};error("Timed out "+a.notice+" "+b.notice)}
