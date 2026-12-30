@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
-  <title id="title">Rift Rush</title>
+  <title id="title">RIFTRUSH V45</title>
   <desc id="desc">Original promotional artwork with a dark futuristic arena, cyan and mint lighting, two opposing players and geometric platforms. Not a gameplay screenshot.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#070d1c"/><stop offset=".58" stop-color="#122638"/><stop offset="1" stop-color="#10152c"/></linearGradient>
@@ -54,13 +54,13 @@
     <path d="M658 0L541 420" stroke="#58e4d2" stroke-opacity=".55" stroke-width="2"/>
     <path d="M57 55H113L100 68H57Z" fill="url(#mint)"/>
     <text x="126" y="68" fill="#b8c9d9" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="bold" letter-spacing="4">JETPACK / ARENA</text>
-    <text x="54" y="170" fill="#f0f7ff" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-3">RIFT</text>
-    <text x="53" y="255" fill="url(#mint)" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-2">RUSH</text>
+    <text x="54" y="170" fill="#f0f7ff" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-3">RIFTRUSH</text>
+    <text x="53" y="255" fill="url(#mint)" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-2">V45</text>
     <text x="58" y="289" fill="#b9d1e2" font-family="Arial,Helvetica,sans-serif" font-size="21">Real friends. Real matches.</text>
     <path d="M58 322H496" stroke="#325267"/>
     <g font-family="Arial,Helvetica,sans-serif">
       <rect x="58" y="342" width="77" height="37" rx="5" fill="#77ffce"/>
-      <text x="96.5" y="366" font-size="17" font-weight="bold" text-anchor="middle" fill="#09202a">V45</text>
+      <text x="96.5" y="366" font-size="17" font-weight="bold" text-anchor="middle" fill="#09202a">APK</text>
       <text x="151" y="365" font-size="16" font-weight="bold" fill="#c4d9e9" letter-spacing=".6">ANDROID MULTIPLAYER</text>
       <text x="1158" y="397" text-anchor="end" font-size="11" fill="#a2b7cc" letter-spacing="1">ARENA ART / NOT A SCREENSHOT</text>
     </g>

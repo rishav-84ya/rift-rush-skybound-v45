@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/rift-arena-banner.svg" alt="Rift Rush — Android multiplayer" width="100%">
+<img src="docs/rift-arena-banner.svg" alt="RIFTRUSH V45 — Android multiplayer" width="100%">
 
-# Rift Rush
+# RIFTRUSH V45
 
 An Android arena shooter built for playing with friends.
 
@@ -22,17 +22,17 @@ Made by [**Rishav Chaurasiya**](https://github.com/rishav-84ya)
 
 ## Android test build
 
-[**Download Rift Rush APK**](https://github.com/rishav-84ya/rift-rush-skybound-v45/raw/refs/heads/main/nova/Rift-Rush.apk) · [Test the simulation](nova/verify.mjs)
+[**Download RIFTRUSH V45 APK**](https://github.com/rishav-84ya/rift-rush-skybound-v45/raw/refs/heads/main/nova/RIFTRUSH-V45.apk) · [Test the simulation](nova/verify.mjs)
 
-![Rift Rush lobby with a dual-wielding pilot](nova/preview.png)
+![RIFTRUSH V45 lobby with a dual-wielding pilot](nova/preview.png)
 
 Equip two weapons for paired fire. Explore 16 side-view arenas, 12 with rotating fire, water, rockfall and lava events. Try the five new drills in practice.
 
-Install Rift Rush 45.0.0006 on both phones. Find the build number under **Settings → Help → Privacy & support**. It has a separate package and test certificate, so your existing Summit install and saves stay separate. Updates require a matching signing key. This build still needs physical Android, hotspot, battery and frame pacing tests.
+Install RIFTRUSH V45 (build 45.0.0007) on both phones. Find the build number under **Settings → Help → Privacy & support**. It has a separate package and test certificate, so your existing Summit install and saves stay separate. Updates require a matching signing key. This build still needs physical Android, hotspot, battery and frame pacing tests.
 
-The combined Worker separates Rift Rush rooms using `?nova=5`. Check that `/v41/health` reports `"nova":5` before testing online. Older deployments can accept the connection but simulate classic rules. Classic clients retain their original rooms. Run `node nova/verify.mjs` for the layout, hazard and paired-fire checks.
+The combined Worker separates RIFTRUSH V45 rooms using `?nova=5`. Check that `/v41/health` reports `"nova":5` before testing online. Older deployments can accept the connection but simulate classic rules. Classic clients retain their original rooms. Run `node nova/verify.mjs` for the layout, hazard and paired-fire checks.
 
-APK SHA-256 `ae6c1909caf43a6fe337a420120e8d1169fa842d3abce0cf11c8069dc8e70d77`
+APK SHA-256 `92b994989d8b5e37a8cc2088e2abf923f10df8c9190c3fed7a3b53104046acc2`
 
 ## The game
 
@@ -144,7 +144,7 @@ npm run deploy  # deploy the configured Worker
 | `/v41/room/<six-digit-pin>` | Multiplayer WebSocket room |
 | `MATCHES41` | Durable Object binding for game rooms |
 
-Configure the Worker variable `APK_URL` with a public HTTPS APK URL for reliable public downloads. Without it, the Worker defaults to the Rift Rush test APK on GitHub. Do not embed GitHub access tokens in the website or repository. The QR always points to `/download`, so changing the destination does not require regenerating the QR. Once the custom domain has been approved and activated, it can be connected to the existing Worker.
+Configure the Worker variable `APK_URL` with a public HTTPS APK URL for reliable public downloads. Without it, the Worker defaults to the RIFTRUSH V45 test APK on GitHub. Do not embed GitHub access tokens in the website or repository. The QR always points to `/download`, so changing the destination does not require regenerating the QR. Once the custom domain has been approved and activated, it can be connected to the existing Worker.
 
 </details>
 
