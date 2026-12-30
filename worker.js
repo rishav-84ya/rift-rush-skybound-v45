@@ -5,7 +5,7 @@ const PAGE="<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><me
 const QR="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+GyiD+AQQ+paQQC6yrwq6AXWDpfXQC6kjlK6AQVhRPQQD+qqqr+AAGXMHAAC+VC774AVkXipKgAGxC4b+AVLJCTGQADusBfuAZIJ+hIgCvf8w3yAepa/g8wC6YpX2uAAGKVpogAmV/YwuAdjOPnyQAqXVP+4AEuFdtCgAfrSL7yAbKzM3MgDulz7nqAYhrilpAC28CrX+AWEhCFMgCaJsHvqAAE97jGgD+E0xquAQU73XGQC6iIX/qAXVSXq0QC6ubbEOAQTCOnUQD+lVl0+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 const SECURITY={"X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"};
 function qrSvg(){const a=Uint8Array.from(atob(QR),c=>c.charCodeAt(0));const n=45,parts=[];for(let y=0;y<n;y++)for(let x=0;x<n;){const on=i=>!!(a[(y*n+i)>>3]&(128>>((y*n+i)&7)));if(!on(x)){x++;continue}const start=x;while(x<n&&on(x))x++;const len=x-start;parts.push("M"+start+" "+y+"h"+len+"v1h-"+len+"z")}return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" width="270" height="270" shape-rendering="crispEdges"><rect width="45" height="45" fill="white"/><path fill="#061727" d="'+parts.join(" ")+'"/></svg>'}
-const HEALTH={build:45,androidBuild:4512,league:11,leagueSettings:{arenas:6,heroes:6,authority:"host",transport:"binary"},circuit:10,circuitSettings:{physicsHz:60,snapshotHz:30,defaultHP:160,protocol:43,encoding:"json"},arc:9,storm:8,nova:5,binary:true,modes:["solo","teams"],maxPlayers:8,defaultHP:250,protocol:41,targetHz:30,physicsHz:120};
+const HEALTH={build:45,androidBuild:4513,league:13,leagueSettings:{arenas:6,heroes:6,authority:"host",transport:"binary"},circuit:10,circuitSettings:{physicsHz:60,snapshotHz:30,defaultHP:160,protocol:43,encoding:"json"},arc:9,storm:8,nova:5,binary:true,modes:["solo","teams"],maxPlayers:8,defaultHP:250,protocol:41,targetHz:30,physicsHz:120};
 export default {async fetch(request,env){
  const pathname=new URL(request.url).pathname;
  if(pathname.startsWith("/v41/")){
@@ -15,12 +15,12 @@ export default {async fetch(request,env){
   if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket only",{status:426});
   if(!env.MATCHES41)return new Response("Multiplayer room service is unavailable",{status:503});
   const rev=new URL(request.url).searchParams.get("nova");
-  const prefix=rev==="11"?"league11:":rev==="10"?"cup10:":rev==="9"?"arc9:":rev==="8"?"storm8:":rev==="5"?"nova5:":"";
+  const prefix=rev==="13"?"league13:":rev==="11"?"league11:":rev==="10"?"cup10:":rev==="9"?"arc9:":rev==="8"?"storm8:":rev==="5"?"nova5:":"";
   return env.MATCHES41.get(env.MATCHES41.idFromName(prefix+match[1])).fetch(request);
  }
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
  if(pathname==="/"||pathname==="/index.html"){
-  const notice="RIFTRUSH V45 test build 45.0.0012. Updates Jet League 45.0.0011 and installs separately from older editions. Use the same build on both phones.";
+  const notice="RIFTRUSH V45 test build 45.0.0013. Updates earlier Jet League installs and installs separately from older editions. Use the same build on both phones.";
   return new Response(request.method==="HEAD"?null:PAGE.replace("__APK_NOTICE__",notice),{headers:{...SECURITY,"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=120"}});
  }
  if(pathname==="/download"||pathname==="/RIFTRUSH-V45.apk"){

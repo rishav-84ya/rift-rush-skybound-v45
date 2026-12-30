@@ -39,7 +39,7 @@ abstract class Art{
   rect(-2,0,4,6,INK);rect(-4,-3,l-9,.9,PAPER)
  }
  fun hero(p:Fighter,t:Double,focus:Boolean=false){
-  val h=heroes[p.hero];val c=h.suit;val a=h.trim;val deep=mix(c,INK,.54);val shine=mix(c,PAPER,.55)
+  val h=heroes[p.hero];val c=h.suit;val a=ink(p.gunId);val deep=mix(c,INK,.54);val shine=mix(c,PAPER,.55)
   val f=p.dir;val walk=if(p.ground&&abs(p.vx)>8&&!p.squat)sin(p.stride) else 0.0
   val low=p.squat;val hip=if(low)-10.0 else -21.0
   save();at(p.x,p.y);scale(f.toDouble(),1.0)
@@ -50,8 +50,8 @@ abstract class Art{
   poly(INK,-4,top,-16,top+1,-24,top-3+wave,-31,top+3+wave,-25,top+3+wave,-29,top+8+wave,-16,top+6,-4,top+8)
   poly(a,-4,top+1,-16,top+2,-24,top-1+wave,-28,top+2+wave,-20,top+2+wave,-24,top+6+wave,-16,top+5,-4,top+6)
   for(s in intArrayOf(-1,1)){
-   val u=if(low)if(s==1)8.0 else -10.0 else s*(5+walk*8)
-   val v=if(p.jet)if(s==1)-6.0 else -1.0 else -max(0.0,s*cos(p.stride))*abs(walk)*8
+   val u=if(low)if(s==1)8.0 else -10.0 else s*(4+walk*9)
+   val v=if(p.jet)if(s==1)-6.0 else -1.0 else -max(0.0,s*cos(p.stride))*min(1.0,abs(p.vx)/50)*8
    val knee=if(low)if(s==1)9.0 else -2.0 else u*.6+3+abs(walk)*2
    val ky=if(low)if(s==1)-9.0 else -3.5 else (hip+v)*.5-1
    if(p.jet){
@@ -67,6 +67,8 @@ abstract class Art{
   poly(INK,-8,-1,6,-1,9,4,5,14,-6,14,-10,4)
   poly(deep,-7,0,5,0,7,4,4,12,-5,12,-8,4)
   poly(c,-7,1,6,0,6,5,0,9,-6,5);poly(a,-6,2,0,4,7,1,1,7)
+  if(p.hero%2==0){poly(INK,-6,0,-1,9,-1,12,-7,9);line(-6,2,-2,8,1.6,shine)}
+  else {rect(-5,6,10,3,deep);line(0,3,0,10,1,shine)}
   rect(-6,10,12,3,INK);rect(-1,10,4,2,a)
   at(0.0,sin(t*4)*.42)
   when(p.hero){
@@ -77,18 +79,34 @@ abstract class Art{
    4->{poly(INK,-7,-4,-11,-17,-1,-11,5,-18,7,-6);poly(ICE,-6,-7,-9,-14,-2,-9,4,-15,5,-8)}
    5->{poly(HOT,-7,-4,-16,-7,-11,-10,-17,-14,-6,-13,0,-19,4,-9);poly(a,-6,-8,-12,-12,0,-11,0,-16,4,-9)}
   }
-  poly(INK,-8,-9,-4,-13,4,-13,9,-9,9,-3,6,1,0,2,-7,-1)
-  poly(c,-7,-8,-3,-12,4,-12,8,-8,6,-2,1,0,-6,-2)
-  poly(shine,-6,-8,-3,-12,4,-12,-1,-10,-3,-7)
-  poly(INK,-4,-8,4,-7,9,-9,9,-4,3,-2,-3,-4)
-  poly(if(p.hit>0)HOT else a,-3,-6.9,4,-6,8,-7.5,7,-5,3,-4)
-  poly(PAPER,0,-6,4,-5.5,6,-6,4,-4.9)
-  dot(-6,-5,3.3,INK);dot(-6,-5,2,a);dot(-6,-5,1,deep)
-  line(0,-2,5,-1.6,1,deep)
+  val face=listOf(0xffbd83,0xb8754e,0xe99b65,0xffc299,0x975433,0xffb375)[p.hero]
+  val hair=listOf(0x341c29,0x151630,0x593125,0x431551,0xece8ed,0x81331e)[p.hero]
+  val blink=(t+p.hero*.63)%3.2<.12||p.hit>0
+  val happy=p.mood>0||focus
+  rect(-8,-14,19,17,INK,6)
+  rect(-6,-12,16,14,face,5)
+  if(p.hero%2==0){
+   poly(hair,-8,-4,-11,-14,-6,-12,-7,-17,1,-14,9,-17,11,-12,6,-9,1,-11,-4,-7,-5,-3)
+   line(-7,-12,6,-12,2,c)
+  }else{
+   poly(c,-9,-5,-9,-12,-4,-16,6,-16,12,-10,0,-10,-5,-6)
+   line(-8,-11,9,-11,2,shine)
+  }
+  for(i in 0..1){
+   val x=if(i==0)0 else 7
+   if(!blink){rect(x-2,-8,4,4,PAPER,1);dot(x+.55,-6,1.44,INK);dot(x+1,-6.6,.45,PAPER)}
+   else line(x-1,-5,x+1,-5,1.1,INK)
+   line(x-2,-9-(if(p.flash>0)1 else 0),x+1,-9,1.1,INK)
+  }
+  dot(-6,-5,3,INK);dot(-6,-5,2,a)
+  if(p.hero==1||p.hero==5){line(4,-3,0,-2,2,hair);line(4,-3,8,-2,2,hair)}
+  if(happy){poly(INK,0,-2,8,-2,5,1,3,1);line(2,-1,6,-1,1,PAPER)}
+  else if(p.jet||blink)dot(4,-1,1.4,INK) else line(2,0,6,-.6,1,INK)
+  if(p.hero==3||p.hero==2)line(-9,-9,-15,-2,4,hair)
   restore()
   val aim=atan2(sin(p.aim),abs(cos(p.aim)))
   val pivot=p.handY-p.y
-  val angle=aim+if(p.reload>0).45*abs(sin(p.reload*2.72)) else 0.0
+  val angle=aim+sin(p.lift*7.14)*.75+if(p.reload>0).45*abs(sin(p.reload*2.72)) else 0.0
   // Both palms are placed on the gun transform. Weapon length never changes with pose.
   save();at(3.0,pivot);rotate(angle)
   val reach=if(p.gun.len<22)6.0 else 13.0
@@ -131,8 +149,27 @@ abstract class Art{
   rect(x,y,w,6,INK);rect(x+1,y,w-2,3,c);rect(x+2,y,w-4,1,PAPER)
   for(j in listOf(x+4,e-12))rect(j,y+5,8,9,INK,2)
  }
+ fun liveSky(i:Int,x:Double,y:Double,w:Double,h:Double,t:Double){
+  save();clip(x,y,w,h)
+  sky(i,x-w*.03+w*.019*sin(t*.39),y-h*.02,w*1.06,h*1.04)
+  at(x,y);scale(w/768,h/341)
+  when(i){
+   0->for(j in 0..99){
+    val u=(j*128.3+26*t)%768;val v=219+j*43%121+sin(j+t*3)*2
+    rect(u,v,7+6*sin(t+j),1.4,PAPER,1,154)
+   }
+   2->for(u in listOf(165,244,386,539,655)){
+    for(j in 0..31)rect(u+j*7%16,119+(t*116+j*31)%159,2,13,0xbcffff,1,105)
+   }
+   1->for(j in 0..69){val u=j*115%765;val v=300-j%6*9
+    poly(if(j%2==0)0xff6722 else 0xffb229,u,v,u+4,v-16-14*sin(t*8+j),u+11,v)}
+   3,4->for(j in 0..75)dot(j*181%767,(j*51+t*48)%340,1.7,PAPER,160)
+   else->for(j in 0..44)rect((j*163+t*94)%768,52+j*17%285,22,2,0xffec97,1,105)
+  }
+  restore()
+ }
  fun backdrop(map:Int,w:Double,h:Double,t:Double,x:Double=0.0,y:Double=0.0,detail:Boolean=true){
-  sky(map,-w*.16*x,-h*.12*y,w*1.16,h*1.12)
+  if(detail)liveSky(map,-w*.16*x,-h*.12*y,w*1.16,h*1.12,t) else sky(map,0.0,0.0,w,h)
   rect(0,0,w,h,INK,0,65)
   if(detail)for(i in 1..52){
    val a=(i*193+t*(if(map==1)24 else 13))%w
@@ -181,7 +218,8 @@ abstract class Art{
    line(edge,0,edge,808,4,z.tint)
    for(i in 0..15)rect(edge-4,i*52,8,13,PAPER)
   }
-  for(b in z.decks)if(b.end>=cx&&b.x<=cx+w&&b.y>=cy-60&&b.y<=cy+h)deck(z,b,t)
+  for(b in m.decks)if(b.end>=cx&&b.x<=cx+w&&b.y>=cy-60&&b.y<=cy+h)deck(z,b,t)
+  for(i in m.rails){val r=m.decks[i];text("<  > ",r.mid,r.y+16,14,PAPER,1)}
   z.pads.forEachIndexed{j,a->if(m.heal[j]<=0){
    val x=a.mid;val y=a.y-24+sin(t*4)*3
    rect(x-13,y-12,26,24,INK,5);rect(x-11,y-10,22,20,0x18b583,4)
@@ -208,17 +246,30 @@ abstract class Art{
     }
    }else if(phase>2.5){dot(x,a.y-23,13,HOT);text("!",x,a.y-16,21,PAPER,1)}
   }
+  m.racks.forEachIndexed{j,r->
+   val n=m.loot(j)
+   save();at(r.mid,r.y-13+sin(t*4+j)*3);scale(.77,.77)
+   dot(6,0,21,INK,142);gun(n,ink(n));restore()
+   line(r.mid-14,r.y-3,r.mid+20,r.y-3,2,ink(n))
+  }
   for(p in m.people)if(p.hp>0){
    val c=if(p==me)LIME else if(p.side==me.side)ICE else HOT
-   val y=p.y-p.height-13
+   val y=p.y-p.height-18
    if(p.shield>0)dot(p.x,p.y-22,34,ICE,58)
    hero(p,t)
+   if(m.teams){rect(p.x-10,p.handY-4,6,8,c,2);rect(p.x-21,y-32,42,15,INK,2)
+    text(if(p==me)"YOU" else if(p.side==me.side)"ALLY" else "FOE",p.x,y-20,14,c,1)}
+   if(p.mood>0){
+    val u=p.x+33;val v=y-26+sin(t*7)*3
+    dot(u,v,15,INK);dot(u,v,13,0xffdb40)
+    dot(u-4,v-4,2,INK);dot(u+4,v-4,2,INK);poly(INK,u-8,v+1,u+8,v+1,u+3,v+8,u-3,v+8)
+   }
    rect(p.x-21,y,42,6,INK,2);rect(p.x-20,y+1,40.0*p.hp/m.health,4,c,1)
    if(p==me)poly(c,p.x-6,y-12,p.x+6,y-12,p.x,y-4)
    else {rect(p.x-37,y-16,74,15,INK,2,196);text(heroes[p.hero].name.uppercase()+" "+(p.id+1),p.x,y-4,13,PAPER,1)}
   }
   for(b in m.shots)if(b.frag){dot(b.x,b.y,7,INK);dot(b.x,b.y,4,HOT)}
-  else {line(b.x,b.y,b.x-b.vx*.025,b.y-b.vy*.025,3,0xffad27);dot(b.x,b.y,2,PAPER)}
+  else {line(b.x,b.y,b.x-b.vx*.025,b.y-b.vy*.025,3,ink(b.hue));dot(b.x,b.y,2,PAPER)}
   for(b in m.bursts){
    val r=b.age*(if(b.n==1)205 else 95)
    if(b.n==1)dot(b.x,b.y,r,0xff7434,140)

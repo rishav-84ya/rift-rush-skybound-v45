@@ -13,7 +13,7 @@ export class GameRoom41 extends DurableObject {
   peers=new Set();
   bytes=0; intervals=0; late=0;
   fetch(request){
-    if(new URL(request.url).searchParams.get('nova')==='11'){
+    if(['11','13'].includes(new URL(request.url).searchParams.get('nova'))){
       this.league??=new NativeRelay();
       return this.league.fetch(request);
     }

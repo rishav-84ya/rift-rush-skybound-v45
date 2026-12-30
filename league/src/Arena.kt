@@ -45,12 +45,24 @@ val heroes=listOf(
  Hero("Glint",0xd0e8ff,0x1ff0ff,"REFUEL"),
  Hero("Comet",0xf79213,0xfff196,"REARM"))
 data class Gun(val name:String,val mag:Int,val dmg:Int,val delay:Double,val speed:Double,val len:Double,val pellets:Int=1)
-val guns=listOf(Gun("Raptor",32,21,.115,890.0,31.0),Gun("Flux",48,13,.068,780.0,25.0),Gun("Shrike",6,101,.76,1340.0,36.0),Gun("Bison",8,17,.59,665.0,28.0,6),Gun("Sting",16,34,.22,835.0,19.0),Gun("Apex",80,18,.101,830.0,33.0),Gun("Kite",25,31,.16,940.0,30.0),Gun("Surge",36,16,.081,820.0,24.0),Gun("Nail",12,54,.33,1200.0,34.0),Gun("Shatter",10,14,.42,695.0,26.0,5),Gun("Viper",30,26,.13,860.0,29.0),Gun("Echo",6,68,.42,980.0,21.0))
+val guns=listOf(Gun("Raptor",32,21,.115,890.0,31.0),Gun("Flux",48,13,.068,780.0,25.0),Gun("Shrike",6,101,.76,1340.0,36.0),Gun("Bison",8,17,.59,665.0,28.0,6),Gun("Sting",16,34,.22,835.0,19.0),Gun("Apex",80,18,.101,830.0,33.0),Gun("Kite",25,31,.16,940.0,30.0),Gun("Surge",36,16,.081,820.0,24.0),Gun("Nail",12,54,.33,1200.0,34.0),Gun("Shatter",10,14,.42,695.0,26.0,5),Gun("Viper",30,26,.13,860.0,29.0),Gun("Echo",6,68,.42,980.0,21.0)) + listOf(
+ Gun("Draco",30,29,.13,960.0,32.0), Gun("Volt",54,12,.056,811.0,26.0),
+ Gun("Atlas",4,134,.99,1510.0,39.0), Gun("Lotus",7,19,.71,700.0,29.0,7),
+ Gun("Nyx",20,29,.16,900.0,18.0), Gun("Typhoon",96,17,.084,820.0,35.0),
+ Gun("Saber",22,38,.18,1030.0,32.0), Gun("Swift",40,17,.078,820.0,22.0),
+ Gun("Omen",9,76,.43,1250.0,35.0), Gun("Claw",12,18,.37,730.0,26.0,4),
+ Gun("Prism",33,24,.105,922.0,28.0), Gun("Cobra",8,58,.31,960.0,21.0),
+ Gun("Meteor",5,112,.82,1430.0,38.0), Gun("Aero",42,15,.064,840.0,24.0),
+ Gun("Quartz",18,43,.221,1090.0,32.0), Gun("Hydra",6,16,.69,612.0,27.0,8),
+ Gun("Lancer",27,32,.149,1010.0,31.0), Gun("Gale",66,20,.097,910.0,34.0),
+ Gun("Blaze",14,44,.24,917.0,19.0), Gun("Nova",11,64,.381,1260.0,36.0))
+val inks=intArrayOf(0xffb332,0x23edf5,0xf575ed,0xff6044,0x9cef45,0xc099ff,0xffdf68,0x6cafff)
+fun ink(i:Int)=mix(inks[i%8],PAPER,i/8*.09)
 class Pad(var x:Double=0.0,var y:Double=0.0,var aim:Double=0.0,var fire:Boolean=false,var squat:Boolean=false,var cmd:Int=0,var seq:Int=0){
  fun tap(k:Int){cmd=k;seq++}
 }
-class Fighter(val id:Int,val hero:Int,val first:Int,val spare:Int,val bot:Boolean=false){
- var x=0.0;var y=0.0;var vx=0.0;var vy=0.0;var aim=0.0;var stride=0.0
+class Fighter(val id:Int,val hero:Int,var first:Int,var spare:Int,val bot:Boolean=false){
+ var mood=0.0;var lift=0.0;var x=0.0;var y=0.0;var vx=0.0;var vy=0.0;var aim=0.0;var stride=0.0
  var hp=160;var fuel=100.0;var ground=true;var jet=false;var squat=false;var drop=0.0;var latch=false
  var dead=0.0;var shield=1.0;var hit=0.0;var flash=0.0;var reload=0.0;var cooldown=0.0;var skill=0.0;var rapid=0.0;var frags=2
  var slot=0;val ammo=intArrayOf(guns[first].mag,guns[spare].mag)
@@ -64,10 +76,26 @@ class Fighter(val id:Int,val hero:Int,val first:Int,val spare:Int,val bot:Boolea
  val muzzleX get()=x+dir*3+(gun.len-kick)*cos(aim)
  val muzzleY get()=handY+(gun.len-kick)*sin(aim)
 }
-class Shot(val owner:Int,var x:Double,var y:Double,var vx:Double,var vy:Double,var life:Double,val dmg:Int,val frag:Boolean=false)
+class Shot(val owner:Int,var x:Double,var y:Double,var vx:Double,var vy:Double,var life:Double,val dmg:Int,val frag:Boolean=false,var hue:Int=0)
 class Burst(val x:Double,val y:Double,val n:Int,var age:Double=0.0)
 class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,val health:Int=160){
- val zone=zones[map];val people=mutableListOf<Fighter>();val shots=mutableListOf<Shot>();val bursts=mutableListOf<Burst>()
+ var duration=300;var mode=0
+ val zone=zones[map]
+ val decks=zone.decks.toMutableList()
+ val rails=decks.indices.filter{i->val r=decks[i]
+  i%3==2&&r.x>=48&&r.end<=W-48&&r !in zone.pads&&decks.none{a->a!=r&&a.y==r.y&&min(abs(a.end-r.x),abs(r.end-a.x))<91}
+ }
+ fun slide(carry:Boolean){
+  for(i in rails){
+   val r=zone.decks[i];val old=decks[i];val dx=40*sin(t*1.84+i)
+   decks[i]=Platform(r.x+dx,r.y,r.end+dx)
+   if(carry)for(p in people)if(p.ground&&p.y==old.y&&old.spans(p.x))p.x+=decks[i].x-old.x
+  }
+ }
+ val racks=zone.decks.filterIndexed{i,_ -> i%3==1}
+ fun loot(j:Int)=(12+j*7+map*3+(t/15).toInt())%guns.size
+ fun near(p:Fighter)=racks.indexOfFirst{abs(p.x-it.mid)<50&&abs(p.y-it.y)<40}
+ ;val people=mutableListOf<Fighter>();val shots=mutableListOf<Shot>();val bursts=mutableListOf<Burst>()
  var t=0.0;var win=-2;val heal=doubleArrayOf(0.0,0.0);val points=IntArray(8)
  var sound:(Int)->Unit={}
  fun add(p:Fighter){
@@ -75,7 +103,7 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
   p.side=if(teams)people.size%2 else p.id;people.add(p);spawn(p)
  }
  fun spawn(p:Fighter){
-  val spot=zone.decks.dropLast(1).maxBy{a->
+  val spot=decks.dropLast(1).maxBy{a->
    val d=people.filter{it!=p&&it.hp>0}.minOfOrNull{hypot(it.x-a.mid,it.y-a.y)}?:400.0
    (if(people.size==1)-hypot(a.mid-750,a.y-450) else min(d,if(p.bot)405.0 else 730.0))+Random.nextDouble(48.0)
   }
@@ -87,7 +115,9 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
   p.hp=max(0,p.hp-d);p.hit=.17
   if(p.hp==0){
    p.deaths++;p.dead=2.4;p.jet=false;burst(p.x,p.y-18,2)
-   if(by!=null){by.kills++;if(++points[by.side]>=goal)win=by.side}
+   if(by!=null){by.kills++;points[by.side]++
+   if(mode==2){by.first=(by.first+1)%guns.size;by.slot=0;by.ammo[0]=by.gun.mag;by.reload=0.0}
+   if(mode!=1&&points[by.side]>=goal)win=by.side}
   }
  }
  fun burst(x:Double,y:Double,n:Int){bursts.add(Burst(x,y,n));if(bursts.size>24)bursts.removeAt(0);if(n>0)sound(if(n==1)2 else 3)}
@@ -115,12 +145,12 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
   p.jet=i.y<-.32&&p.fuel>=1
   if(p.jet){p.vy+=(-300*max(.55,-i.y)-p.vy)*.22;p.fuel=max(0.0,p.fuel-STEP*31);p.squat=false}
   else {p.vy=min(495.0,p.vy+STEP*982);if(i.y>=-.32||p.ground)p.fuel=min(100.0,p.fuel+STEP*if(p.ground)49 else 12)}
-  if(i.y>.84&&p.ground&&!p.latch&&p.y<805){p.drop=.18;p.vy=160.0}
-  p.latch=i.y>.84;p.drop-=STEP
+  if(i.y>.64&&p.ground&&!p.latch&&p.y<805){p.drop=.18;p.vy=160.0}
+  p.latch=i.y>.64;p.drop-=STEP
   val next=max(59.0,p.y+p.vy*STEP)
-  val floor=if(p.drop>0||p.vy<0)null else zone.decks.firstOrNull{it.spans(p.x)&&it.y>=p.y-.01&&it.y<=next}
+  val floor=if(p.drop>0||p.vy<0)null else decks.firstOrNull{it.spans(p.x)&&it.y>=p.y-.01&&it.y<=next}
   p.ground=floor!=null;p.y=floor?.y?:next
-  if(p.ground){p.vy=0.0;p.stride+=abs(p.vx)*STEP*.15}else p.squat=false
+  if(p.ground){p.vy=0.0;p.stride+=p.vx*p.dir*STEP*.112}else p.squat=false
   hazard(p)
  }
  fun brain(p:Fighter){
@@ -145,6 +175,13 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
    when(i.cmd){
     1->{p.slot=1-p.slot;p.reload=0.0;p.cooldown=.17;return}
     2->if(p.ammo[p.slot]<gun.mag&&p.reload<=0)p.reload=1.16
+    5->p.mood=2.4
+    6->{val j=near(p);if(j>=0){
+     val n=loot(j)
+     if(n==p.first||n==p.spare)p.slot=if(n==p.first)0 else 1
+     else if(p.slot==0)p.first=n else p.spare=n
+     p.ammo[p.slot]=guns[n].mag;p.reload=0.0;p.lift=.44;p.cooldown=.32;burst(p.x,p.handY,3)
+    }}
     3->if(p.frags>0){p.frags--;shots.add(Shot(p.id,p.x,p.handY,410*cos(p.aim),410*sin(p.aim)-100,1.26,120,true))}
     4->if(p.skill<=0){
      p.skill=12.0;burst(p.x,p.handY,3)
@@ -165,21 +202,21 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
   p.ammo[p.slot]--;p.flash=.085
   if(p.hero!=1||p.skill<9.3)p.shield=0.0
   sound(10+p.gunId)
-  for(a in zone.decks)if(cross(a,p.x,p.handY,p.muzzleX,p.muzzleY)){burst(p.muzzleX,a.y,0);return}
+  for(a in decks)if(cross(a,p.x,p.handY,p.muzzleX,p.muzzleY)){burst(p.muzzleX,a.y,0);return}
   repeat(gun.pellets){
    val ang=p.aim+(Random.nextDouble()-.5)*if(gun.pellets>1).28 else if(gun.mag<14).006 else .033
-   shots.add(Shot(p.id,p.muzzleX,p.muzzleY,gun.speed*cos(ang),gun.speed*sin(ang),(if(gun.pellets>1)430 else 1720)/gun.speed,if(p.bot)(gun.dmg*(.49+level*.19)).roundToInt() else gun.dmg))
+   shots.add(Shot(p.id,p.muzzleX,p.muzzleY,gun.speed*cos(ang),gun.speed*sin(ang),(if(gun.pellets>1)430 else 1720)/gun.speed,if(p.bot)(gun.dmg*(.49+level*.19)).roundToInt() else gun.dmg,hue=p.gunId))
   }
  }
  fun cross(a:Platform,x:Double,y:Double,u:Double,v:Double)=y!=v&&(y-a.y)*(v-a.y)<=0&&a.spans(x+(u-x)*(a.y-y)/(v-y))
  fun tick(){
   if(win != -2)return
-  t+=STEP;for(j in heal.indices)heal[j]-=STEP
+  t+=STEP;slide(true);for(j in heal.indices)heal[j]-=STEP
   bursts.removeAll{it.age+=STEP;it.age>.43}
   for(p in people){
-   if(p.hp<=0){p.dead-=STEP;if(p.dead<=0)spawn(p);continue}
+   if(p.hp<=0){p.dead-=STEP;if(p.dead<=0&&mode!=3)spawn(p);continue}
    if(p.bot)brain(p)
-   p.cooldown-=STEP;p.flash=max(0.0,p.flash-STEP);p.skill=max(0.0,p.skill-STEP);p.rapid-=STEP;p.shield-=STEP;p.hit-=STEP
+   p.lift=max(0.0,p.lift-STEP);p.mood=max(0.0,p.mood-STEP);p.cooldown-=STEP;p.flash=max(0.0,p.flash-STEP);p.skill=max(0.0,p.skill-STEP);p.rapid-=STEP;p.shield-=STEP;p.hit-=STEP
    if(p.reload>0){p.reload-=STEP;if(p.reload<=0)p.ammo[p.slot]=p.gun.mag}
    move(p);if(p.hp>0)shoot(p)
   }
@@ -190,7 +227,7 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
    val x=b.x;val y=b.y;b.life-=STEP
    if(b.frag)b.vy+=STEP*690
    b.x+=b.vx*STEP;b.y+=b.vy*STEP
-   val tile=zone.decks.firstOrNull{cross(it,x,y,b.x,b.y)}
+   val tile=decks.firstOrNull{cross(it,x,y,b.x,b.y)}
    if(b.frag){
     if(tile!=null&&b.vy>0){b.y=tile.y-.5;b.vy*=-.53;b.vx*=.74}
     if(b.life<=0){burst(b.x,b.y,1);for(q in people)if(hypot(q.x-b.x,q.y-20-b.y)<87)hurt(q,b.dmg,owner)}
@@ -206,7 +243,8 @@ class Match(val map:Int,val goal:Int=10,val teams:Boolean=false,val level:Int=1,
    }
    if(b.life<=0||b.y>H||b.y<0||b.x !in 0.0..W)iter.remove()
   }
-  if(t>=300&&win == -2){
+  if(mode==3&&people.filter{it.hp>0}.map{it.side}.distinct().size<=1)win=people.firstOrNull{it.hp>0}?.side?:-1
+  if(t>=duration&&win == -2){
    val order=people.map{it.side}.distinct().sortedByDescending{points[it]}
    win=if(order.size>1&&points[order[0]]==points[order[1]])-1 else order.first()
   }

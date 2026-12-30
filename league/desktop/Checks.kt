@@ -1,7 +1,7 @@
 package rush
 import kotlin.math.*
 fun main(){
- check(zones.size==6&&heroes.size==6&&guns.size==12)
+ check(zones.size==6&&heroes.size==6&&guns.size==32)
  var total=0
  for((i,z) in zones.withIndex()){
   val m=Match(i);val p=Fighter(0,i,0,3)
@@ -29,7 +29,7 @@ fun main(){
  }
  println("PASS $total platform landings, crouch, launch and projectile checks, 48 eight-player runs")
  for(i in guns.indices){
-  val g=Match(0);val p=Fighter(0,0,i,(i+1)%12);g.add(p)
+  val g=Match(0);val p=Fighter(0,0,i,(i+1)%32);g.add(p)
   for(k in -180..180){
    p.aim=Math.toRadians(k.toDouble());p.squat=k%2==0;p.flash=.04
    check(abs(hypot(p.muzzleX-p.x-3*p.dir,p.muzzleY-p.handY)-p.gun.len+p.kick)<.001)
@@ -38,7 +38,7 @@ fun main(){
   check(p.ammo[1]==guns[p.spare].mag)
   p.pad.tap(1);g.shoot(p);check(p.slot==1)
  }
- println("PASS 4332 crouch/standing muzzle transforms, fire and spare ammo")
+ println("PASS 11552 crouch/standing muzzle transforms, fire and spare ammo")
  for(i in heroes.indices){
   val g=Match(0);val p=Fighter(0,i,0,1);g.add(p)
   p.pad.tap(4);g.tick();check(p.skill>0)
@@ -59,6 +59,30 @@ fun main(){
   a.touch(1,0.0,0.0,2);a.touch(2,0.0,0.0,2);check(!a.pad.fire&&a.pad.x==0.0)
  }
  println("PASS six abilities, KO and respawn, 3 screen widths and dual touch release")
+ for(i in zones.indices){
+  val a=Match(i);val p=Fighter(0,0,0,1);a.add(p)
+  check(a.rails.isNotEmpty()){"no movable platform $i"}
+  val b=a.decks[a.rails.first()]
+  p.x=b.mid;p.y=b.y;a.t=1.0;a.slide(true)
+  check(abs(p.x-a.decks[a.rails.first()].mid)<.001)
+  val r=a.racks.first();p.x=r.mid;p.y=r.y;p.pad.tap(6);a.shoot(p)
+  check(p.gunId==a.loot(0)&&p.lift>0)
+  p.pad.tap(5);a.shoot(p);check(p.mood>0)
+  val d=snapshot(a,true).read();d.readByte();d.readBoolean();check(decode(d).people.first().gunId==p.gunId)
+ }
+ for(mode in 0..3){
+  val app=Game();app.drill=mode;app.minutes=1;app.pref[4]=1;app.practice()
+  val m=app.state;check(m.people.count{it.side==0}>=2)
+  val p=m.people[0]
+  for(q in m.people.filter{it.side==1}){q.shield=0.0;m.hurt(q,999,p)}
+  if(mode==2)check(p.gunId==2)
+  if(mode==1)m.t=59.999
+  m.tick();if(mode==3||mode==1)check(m.win==0)
+  for(dir in listOf(-1,1)){
+   app.touch(2,app.right+1,app.bottom+dir*45,0);check(abs(app.pad.aim-dir*PI/2)<.01);app.touch(2,0.0,0.0,2)
+  }
+ }
+ println("PASS platform riders on six maps, pickups, emotes, timers, ladder, survival, team sizes and vertical aim")
  val a=Game();val b=Game();a.online=false;b.online=false
  a.practice();repeat(100){a.step(STEP)};java.io.File("out/test.bin").writeBytes(snapshot(a.state,true));a.leave()
  fun waitFor(test:()->Boolean){repeat(380){a.step(.02);b.step(.02);if(test())return;Thread.sleep(9)};error("Timed out "+a.notice+" "+b.notice)}

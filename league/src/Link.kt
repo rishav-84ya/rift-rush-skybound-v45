@@ -23,38 +23,38 @@ fun snapshot(m:Match,playing:Boolean)=pack{
  writeByte(m.people.size)
  for(p in m.people){
   writeByte(p.id);writeByte(p.hero);writeByte(p.first);writeByte(p.spare);writeByte(p.side)
-  num(p.x);num(p.y);num(p.vx);num(p.vy);num(p.aim);num(p.stride);writeShort(p.hp);num(p.fuel)
+  num(p.x);num(p.y);num(p.vx);num(p.vy);num(p.aim);num(p.stride);num(p.mood);num(p.lift);writeShort(p.hp);num(p.fuel)
   writeBoolean(p.ground);writeBoolean(p.jet);writeBoolean(p.squat);num(p.flash);num(p.dead);num(p.shield);num(p.hit)
   writeByte(p.slot);writeByte(p.ammo[0]);writeByte(p.ammo[1]);writeByte(p.frags);num(p.skill);num(p.reload);writeShort(p.kills);writeShort(p.deaths)
  }
  writeShort(m.shots.size)
- for(b in m.shots){writeByte(b.owner);num(b.x);num(b.y);num(b.vx);num(b.vy);writeBoolean(b.frag)}
+ for(b in m.shots){writeByte(b.owner);num(b.x);num(b.y);num(b.vx);num(b.vy);writeBoolean(b.frag);writeByte(b.hue)}
  writeByte(m.bursts.size)
  for(b in m.bursts){num(b.x);num(b.y);writeByte(b.n);num(b.age)}
 }
 fun decode(d:DataInputStream):Match=with(d){
  val map=index(6);val goal=index(51);val teams=readBoolean();val health=readUnsignedShort()
  require(health in 50..500)
- val m=Match(map,goal,teams,1,health);m.t=num();m.win=readByte().toInt()
+ val m=Match(map,goal,teams,1,health);m.t=num();m.slide(false);m.win=readByte().toInt()
  for(i in m.points.indices)m.points[i]=readUnsignedByte()
  for(i in m.heal.indices)m.heal[i]=num()
  repeat(index(9)){
-  val p=Fighter(index(8),index(6),index(12),index(12));m.people.add(p);p.side=index(8)
-  p.x=num();p.y=num();p.vx=num();p.vy=num();p.aim=num();p.stride=num();p.hp=readUnsignedShort();p.fuel=num()
+  val p=Fighter(index(8),index(6),index(32),index(32));m.people.add(p);p.side=index(8)
+  p.x=num();p.y=num();p.vx=num();p.vy=num();p.aim=num();p.stride=num();p.mood=num();p.lift=num();p.hp=readUnsignedShort();p.fuel=num()
   p.ground=readBoolean();p.jet=readBoolean();p.squat=readBoolean();p.flash=num();p.dead=num();p.shield=num();p.hit=num()
   p.slot=index(2);p.ammo[0]=index(100);p.ammo[1]=index(100);p.frags=index(5);p.skill=num();p.reload=num();p.kills=readUnsignedShort();p.deaths=readUnsignedShort()
  }
  val count=readUnsignedShort();require(count<=450)
- repeat(count){m.shots.add(Shot(index(8),num(),num(),num(),num(),0.0,0,readBoolean()))}
+ repeat(count){m.shots.add(Shot(index(8),num(),num(),num(),num(),0.0,0,readBoolean(),index(32)))}
  repeat(index(25)){m.bursts.add(Burst(num(),num(),index(4),num()))}
  m
 }
 fun controls(id:Int,p:Pad)=pack{
  writeByte(4);writeByte(id);num(p.x);num(p.y);num(p.aim);writeBoolean(p.fire);writeBoolean(p.squat);writeByte(p.cmd);writeInt(p.seq)
 }
-fun readPad(d:DataInputStream)=with(d){Pad(num().coerceIn(-1.0,1.0),num().coerceIn(-1.0,1.0),num().coerceIn(-3.15,3.15),readBoolean(),readBoolean(),index(5),readInt())}
+fun readPad(d:DataInputStream)=with(d){Pad(num().coerceIn(-1.0,1.0),num().coerceIn(-1.0,1.0),num().coerceIn(-3.15,3.15),readBoolean(),readBoolean(),index(7),readInt())}
 private val pool by lazy{OkHttpClient.Builder().pingInterval(5,TimeUnit.SECONDS).connectTimeout(10,TimeUnit.SECONDS).build()}
-const val PORT=45811
+const val PORT=45813
 class Link(val online:Boolean,val host:Boolean,val code:String,val address:String=""){
  val inbox=ArrayBlockingQueue<Bytes>(128)
  @Volatile var error=""
@@ -71,7 +71,7 @@ class Link(val online:Boolean,val host:Boolean,val code:String,val address:Strin
   thread(isDaemon=true){
    try{
     if(online){
-     val url="wss://rift-rush-skybound-v45.officialtips527.workers.dev/v41/room/"+code+"?nova=11&role="+if(host)"host" else "guest"
+     val url="wss://rift-rush-skybound-v45.officialtips527.workers.dev/v41/room/"+code+"?nova=13&role="+if(host)"host" else "guest"
      val conn=pool.newWebSocket(Request.Builder().url(url).build(),object:WebSocketListener(){
       override fun onMessage(webSocket:WebSocket,bytes:ByteString){if(bytes.size() in 1..16384)post(bytes.toByteArray())}
       override fun onFailure(webSocket:WebSocket,t:Throwable,response:Response?){fail(if(response?.code()==409)"Room full or unavailable" else "Connection failed. Check internet and PIN.")}
