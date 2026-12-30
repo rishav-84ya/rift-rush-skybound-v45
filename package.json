@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node tests/rooms44.mjs && node tests/binary45.mjs && node tests/match41.mjs && node tests/arsenal42.mjs && node tests/physics45.mjs && node tests/network.mjs && node nova/verify.mjs && node storm/verify.mjs && node arc/verify.mjs && node arc/flight.mjs && node storm/download.mjs && node circuit/test.mjs",
+    "test": "node tests/rooms44.mjs && node tests/binary45.mjs && node tests/match41.mjs && node tests/arsenal42.mjs && node tests/physics45.mjs && node tests/network.mjs && node nova/verify.mjs && node storm/verify.mjs && node arc/verify.mjs && node arc/flight.mjs && node storm/download.mjs && node circuit/test.mjs && node tests/league.mjs",
     "check": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy"
   },

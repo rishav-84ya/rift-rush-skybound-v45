@@ -1,188 +1,90 @@
 <div align="center">
 
-<img src="dist45/circuit.webp" alt="RIFTRUSH V45 — Android multiplayer" width="100%">
+<img src="dist45/league.webp" width="100%" alt="Jet League home screen with Kestrel above Skybreak">
 
-# RIFTRUSH V45
+# RIFTRUSH V45 · Jet League
 
-Fight through the 15-round Red Circuit. Train offline or invite friends to eight illustrated 2D arenas.
+**Native Android · Kotlin · 45.0.0011 · 2–8 players**
 
-[![Version](https://img.shields.io/badge/VERSION-V45-20b8d8?style=flat-square)](https://github.com/rishav-84ya/rift-rush-skybound-v45)
-[![Android](https://img.shields.io/badge/PLATFORM-Android-34a853?style=flat-square&logo=android&logoColor=white)](#get-the-game)
-[![Multiplayer](https://img.shields.io/badge/ONLINE-up%20to%208%20players-2563eb?style=flat-square)](#play-with-friends)
-[![Protocol](https://img.shields.io/badge/CIRCUIT-10-7756cb?style=flat-square)](#multiplayer-architecture)
-[![V45 verification](https://github.com/rishav-84ya/rift-rush-skybound-v45/actions/workflows/verify-v45.yml/badge.svg?branch=main)](https://github.com/rishav-84ya/rift-rush-skybound-v45/actions/workflows/verify-v45.yml)
+[Download page](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Android test APK](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [QR code](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [Server health](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
 
-[**Download page**](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [**How to play**](#play-with-friends) · [**Run a server**](#run-your-own-server) · [**Report an issue**](https://github.com/rishav-84ya/rift-rush-skybound-v45/issues)
-
-Made by [**Rishav Chaurasiya**](https://github.com/rishav-84ya)
+Created by [Rishav Chaurasiya](https://github.com/rishav-84ya)
 
 </div>
 
----
+## Take the high ground
 
-## The Red Circuit · 45.0.0010
+Pick **Practice** for an offline match against one to seven opponents. Choose Easy, Pro or Expert. **Multiplayer** runs solo or team matches with human players. A round ends at 5, 10 or 15 eliminations, or after five minutes.
 
-[**Download the Android test APK**](https://rift-rush-skybound-v45.officialtips527.workers.dev/download) · [**Scan the QR**](https://rift-rush-skybound-v45.officialtips527.workers.dev/qr.svg) · [**Check server status**](https://rift-rush-skybound-v45.officialtips527.workers.dev/v41/health)
+<img src="docs/arena.webp" width="100%" alt="The six gameplay arenas rendered from the shared Kotlin draw code">
 
-Kiran vanished inside a rigged tournament. Enter as Rook, find the stolen ledger and fight your way to Marshal Ash.
-
-| Armory | Glacier Run |
+| Arena | What to watch |
 | --- | --- |
-| ![Twelve guns and three finishes](docs/armory.webp) | ![The opening duel on an ice bridge](docs/arena.webp) |
+| Skybreak | Jet vents launch fighters above the bridges. |
+| Cinder Rift | Warning strips turn red before lava erupts. |
+| Vinefall | Spore columns interrupt the waterfall ledges. |
+| Night Market | Electric gates pulse between neon towers. |
+| Whiteout | Ice slows braking. Shards descend over marked platforms. |
+| Clockwork | Moving saws patrol the bridges. |
 
-### Story tournament
+The bright platform edges mark the collision surfaces. Fly through them from below or pull down to descend. Shots stop at the platforms. Background scenery stays outside the collision geometry.
 
-| Stage | Rounds | Challenge |
-| --- | --- | --- |
-| Open trials | 01–03 | Earn a pass, take the beacons and beat the Keeper. |
-| Qualifiers | 04–06 | Cover an escape and trace the signal through the mines. |
-| Quarterfinals | 07–09 | Outscore Vex and hunt the enforcer. |
-| Semifinals | 10–12 | Hold the harbor and win the rematch. |
-| Championship | 13–15 | Broadcast the ledger, break the guard line and face Ash. |
+## Pick a loadout
 
-Wins unlock the next round. Progress and medals stay on this installation. Offline practice has its own rivals and leaves the story unchanged.
+| Heroes | Armory |
+| --- | --- |
+| ![Six selectable miniature heroes](docs/heroes.webp) | ![Primary and spare selection](docs/armory.webp) |
+| Kestrel dashes, Vector shields, Spore heals, Quasar boosts fire rate, Glint refuels and Comet rearms. | Choose two of twelve guns. Fire one at a time. Swapping preserves the spare magazine. |
 
-### Controls
-
-- Drag the left stick sideways to run, up to fly or fully down to drop through a platform. Land to refill fuel faster.
-- Aim around the right stick to fire. The initial threshold is 16% of the radius. Adjust it in Settings.
-- Equip a primary and spare. Tap the spare to switch, the active magazine to reload or Frag to throw. Choose from twelve weapons and three finishes.
-- Follow the lit edges for landings. Platforms stop shots. Background scenery is decorative.
-
-**Arenas** · Glacier Run · Cinder Gate · Ironworks · Old Canopy · Prism Hollow · Pulse Station · Salt Wreck · Neon Meridian
-
-## Get the game
-
-Install build **45.0.0010** on every phone. This is a separately signed test app. Older builds keep their saves and use separate rooms.
-
-<details>
-<summary>Check the Android download</summary>
-
-SHA-256 for 4,081,081 bytes
-
-```text
-fc339890ba49283662a5d0f2deb04ed1ded7a0fc93398d7e2ef77b2c2c543e0d
-```
-
-Run `node storm/download.mjs` for the digest and HTTP headers. Run `node circuit/test.mjs` for spawn heights, jet landings, tournament outcomes, weapons and room permissions.
-
-</details>
+- **Left stick** runs and flies. Use Crouch to lower your profile without dropping to the next platform.
+- **Right stick** aims in any direction and fires. Settings offers 9%, 16% and 30% activation thresholds.
+- **Bottom row** throws a grenade, reloads the active weapon or swaps guns. The hero button triggers a skill with a 12-second cooldown.
+- **Clock** opens the standings. Practice pauses. Multiplayer continues while the panel is open.
 
 ## Play with friends
 
-1. Open **Multiplayer** and select **Online** or **Hotspot**. Hotspot players must share a Wi-Fi network or phone hotspot.
-2. The host chooses a map, mode and score limit, then taps **Create room**.
-3. Friends select the same connection type and enter the six-digit PIN. The host taps **Start match**.
+Install **45.0.0011** on each Android 8.0 or newer phone. This test package uses `app.riftrush.league` and installs separately from earlier versions.
 
-Rooms support 2–8 human players in solo or teams. Story and practice opponents are offline only.
+1. Open Multiplayer and pick **Online** or **Hotspot** on all phones.
+2. The host selects the map, mode, goal and health, then chooses **Create room**.
+3. Online guests select **Join room** and enter the six-digit PIN. Hotspot guests connect to the same local network, then enter the host's local IPv4 address and PIN. The network must allow devices to reach one another.
+4. The host starts the match once everyone has joined. Keep the host phone in the foreground. Closing the host ends the room.
 
-## Multiplayer architecture
+The host phone runs the simulation in both modes. Cloudflare relays binary messages for online matches at `/v41/room/<pin>?nova=11`. Local play uses TCP port 45811 and requires no internet server. Private matches assume a trusted host. The PIN is a short invitation code. Use a trusted local network for plaintext hotspot traffic.
 
-Online rooms use `/v41/room/<six-digit-pin>?nova=10`. A Cloudflare Durable Object runs the match at a target of 60 simulation steps and 30 JSON snapshots per second. A hotspot match uses the hosting phone. The room namespace keeps prior versions separate. Health responses include `circuit` and `circuitSettings` alongside the legacy fields.
+## Build and verify
 
-## Run your own server
+[Android project](league/) · [Kotlin simulation](league/src/Arena.kt) · [Drawing and animation](league/src/Art.kt) · [Network transport](league/src/Link.kt) · [Relay](server/Relay.js)
 
-For the current Android app use the Cloudflare deployment below. The root Node server runs the classic simulation. Custom hosts require a compatible client configuration.
+On Linux x86-64 use a Java 21 runtime with keytool, bash, curl, unzip, zip and OpenSSL. The setup script extracts the released art, fonts and effects from the APK and downloads Android build tools, the platform SDK and Kotlin dependencies. Keep the signing files private.
 
-### Requirements
+```sh
+cd league
+bash setup.sh
+bash check.sh
+bash preview.sh
+bash build.sh
+```
 
-- Node.js 22 or newer
-- npm
-- A reachable host and valid TLS configuration for internet multiplayer
+The signed output is `league/out/RIFTRUSH-V45.apk`. A new checkout generates its own test key. A locally rebuilt APK cannot update a differently signed installation. Use a persistent release key for distribution.
 
-```bash
-git clone https://github.com/rishav-84ya/rift-rush-skybound-v45.git
-cd rift-rush-skybound-v45
+The JVM checks exercise 105 platform landings, 4,332 aim poses, 48 eight-player simulations, touch controls, abilities and a two-client TCP loopback match. The previews use the game's draw calls with a desktop graphics adapter. Physical device performance and mobile network conditions require separate testing.
+
+For the Worker use Node.js 22 or newer at the repository root.
+
+```sh
 npm install
 npm test
-npm start
+npm run check
 ```
 
-Local server health: [http://127.0.0.1:8741/v41/health](http://127.0.0.1:8741/v41/health)  
-WebSocket room path: `/v41/room/123456` (replace the digits with your actual room PIN).
+The Worker serves the direct download from `dist45/RIFTRUSH-V45.apk`. Update the digest in `storm/download.mjs` whenever the APK changes. The older server namespaces remain available for previous builds.
 
-<details>
-<summary><b>Expose the Node.js server securely over the internet</b></summary>
-
-Run the server on a VPS, dedicated server, or a reachable home machine. Choose a location near the players and configure your firewall/router and TLS.
-
-```bash
-HOST=0.0.0.0 PORT=8741 \
-TLS_CERT=/path/to/fullchain.pem \
-TLS_KEY=/path/to/privkey.pem npm start
-```
-
-Use an endpoint like `https://your-server.example:8741`. Alternatively use a TLS reverse proxy on port 443 that supports persistent WebSocket upgrades; restrict direct backend access when using a proxy.
-
-Default process limits are 64 rooms and 256 open connections, configurable through `MAX_ROOMS` and `MAX_PEERS`. Matches live in memory and disappear if the process restarts. A six-digit PIN is not a strong password; monitor load and restrict access for private play.
-
-</details>
-
-<details>
-<summary><b>Optional Cloudflare deployment and download website</b></summary>
-
-```bash
-npm install
-npm run check   # bundle validation, no deployment
-npm run deploy  # deploy the configured Worker
-```
-
-| Route / binding | Role |
-| :--- | :--- |
-| `/` | Game showcase, download and developer contact |
-| `/download` | Direct Android attachment |
-| `/qr.svg` | QR code pointing at the download route |
-| `/v41/health` | Multiplayer health endpoint |
-| `/v41/room/<six-digit-pin>` | Multiplayer WebSocket room |
-| `MATCHES41` | Durable Object binding for game rooms |
-
-The Worker reads `dist45/RIFTRUSH-V45.apk` through the `ASSETS` binding. Deploy the asset directory together with the Worker and update the expected digest in `storm/download.mjs` for every new APK. The QR code points to the stable download path.
-
-</details>
-
-## Repository structure
+Released test APK, 4,191,368 bytes. SHA-256
 
 ```text
-rift-rush-skybound-v45/
-├── .github/workflows/   Automated multiplayer & Worker checks
-├── client/              Integration for the full Android source
-├── codec/               MessagePack codec license
-├── docs/                Project artwork
-├── server/              Online room and match simulation
-├── tests/               Protocol, physics and network checks
-├── web/                 Shared engine, wire format and transport
-├── circuit/             Current gameplay, private rooms and tests
-├── arc/                 Arc simulation, physics and single-weapon checks
-├── storm/               Storm Foundry simulation and checks
-├── dist45/              Android package and site image
-├── worker.js            Cloudflare web and multiplayer entry point
-├── wrangler.toml        Cloudflare binding configuration
-└── package.json         Node dependencies and scripts
+76dfdb4475e0caaa8e43e6c5b3972b49197a8f074b0724d5e4df6ee111944265
 ```
 
-## Next milestones
+Barlow Condensed is covered by the [SIL Open Font License](league/assets/OFL.txt). Kotlin, OkHttp and Okio use the [Apache License 2.0](league/Apache-2.0.txt).
 
-- [x] Serve the test APK directly with an integrity check in CI.
-- [ ] Sign the production build with a persistent Android release key.
-- [ ] Connect the approved custom domain to the existing Worker.
-- [ ] Test online matches between remote devices and hotspot/LAN matches on physical phones.
-
-## Quality checks
-
-| Command | What it checks |
-| :--- | :--- |
-| `npm test` | Room capacity, binary codec, match simulation, weapon behavior, physics and local WebSocket connectivity. |
-| `npm run check` | Cloudflare Worker bundling without deployment. |
-| [GitHub Actions](https://github.com/rishav-84ya/rift-rush-skybound-v45/actions) | Automated verification on main pushes and pull requests. |
-
-Device installation, real internet RTT, hotspot behavior and long-running production load require separate device/network testing. The simulation targets 30 server ticks per second; device frame rates vary. Zero internet latency is not possible.
-
----
-
-<div align="center">
-
-### Built for the squad. Maintained by Rishav.
-
-[GitHub profile](https://github.com/rishav-84ya) · [Game website](https://rift-rush-skybound-v45.officialtips527.workers.dev/) · [Feedback & bug reports](https://github.com/rishav-84ya/rift-rush-skybound-v45/issues)
-
-</div>

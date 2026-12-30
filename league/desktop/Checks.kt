@@ -1,0 +1,73 @@
+package rush
+import kotlin.math.*
+fun main(){
+ check(zones.size==6&&heroes.size==6&&guns.size==12)
+ var total=0
+ for((i,z) in zones.withIndex()){
+  val m=Match(i);val p=Fighter(0,i,0,3)
+  m.add(p)
+  for(a in z.decks){
+   check(a.x>=0&&a.end<=W&&a.x<a.end)
+   p.x=a.x+40;p.y=a.y-5;p.vy=340.0;p.pad=Pad();p.ground=false;p.drop=0.0
+   m.move(p);check(p.ground&&p.y==a.y)
+   p.pad.squat=true;m.move(p);check(p.squat&&p.height==30.0&&p.handY==a.y-16)
+   p.pad.y= -1.0;m.move(p);check(!p.squat&&p.jet&&p.y<a.y)
+   check(m.cross(a,a.mid,a.y-4,a.mid+1,a.y+6))
+   total++
+  }
+  if(i==0){val vent=z.traps.first();p.x=vent.mid;p.y=vent.y;p.ground=true;m.t=4.0;m.hazard(p);check(p.vy<0&&!p.ground)}
+  for(j in 0..7){
+   val g=Match(i,5,j%2==0,j%3);g.add(Fighter(0,i,j,j+1))
+   for(k in 1..7)g.add(Fighter(k,k%6,k,k+1,true))
+   check(g.people.map{it.x to it.y}.distinct().size==8)
+   repeat(1300){
+    g.tick()
+    for(q in g.people)check(q.y.isFinite()&&q.x in 0.0..W&&q.y in 0.0..H)
+    if(it%60==0){val v=snapshot(g,true).read();check(v.readByte().toInt()==5&&v.readBoolean());val r=decode(v);check(r.people.size==8&&r.shots.size==g.shots.size&&r.points.contentEquals(g.points))}
+   }
+  }
+ }
+ println("PASS $total platform landings, crouch, launch and projectile checks, 48 eight-player runs")
+ for(i in guns.indices){
+  val g=Match(0);val p=Fighter(0,0,i,(i+1)%12);g.add(p)
+  for(k in -180..180){
+   p.aim=Math.toRadians(k.toDouble());p.squat=k%2==0;p.flash=.04
+   check(abs(hypot(p.muzzleX-p.x-3*p.dir,p.muzzleY-p.handY)-p.gun.len+p.kick)<.001)
+  }
+  p.pad.fire=true;g.shoot(p);check(g.shots.size==guns[i].pellets)
+  check(p.ammo[1]==guns[p.spare].mag)
+  p.pad.tap(1);g.shoot(p);check(p.slot==1)
+ }
+ println("PASS 4332 crouch/standing muzzle transforms, fire and spare ammo")
+ for(i in heroes.indices){
+  val g=Match(0);val p=Fighter(0,i,0,1);g.add(p)
+  p.pad.tap(4);g.tick();check(p.skill>0)
+  val q=Fighter(1,1,1,2);g.add(q);q.shield=0.0;g.hurt(q,999,p)
+  check(q.hp==0&&g.points[0]==1)
+  repeat(160){g.tick()};check(q.hp>0)
+ }
+ val art=Desktop(1510,640)
+ for(w in listOf(1136.0,1280.0,1510.0)){
+  val a=Game()
+  for(name in listOf("home","armory","heroes","practice","multiplayer","settings","play")){
+   if(name=="play")a.practice()else a.nav(name)
+   a.render(art,w,640.0)
+   for(b in a.buttons)check(b.x>=0&&b.x+b.w<=w+.001&&b.y+b.h<=641){name}
+  }
+  a.touch(1,a.left+33,a.bottom,0);a.touch(2,a.right+17,a.bottom,0)
+  check(a.pad.fire&&a.pad.x>0)
+  a.touch(1,0.0,0.0,2);a.touch(2,0.0,0.0,2);check(!a.pad.fire&&a.pad.x==0.0)
+ }
+ println("PASS six abilities, KO and respawn, 3 screen widths and dual touch release")
+ val a=Game();val b=Game();a.online=false;b.online=false
+ a.practice();repeat(100){a.step(STEP)};java.io.File("out/test.bin").writeBytes(snapshot(a.state,true));a.leave()
+ fun waitFor(test:()->Boolean){repeat(380){a.step(.02);b.step(.02);if(test())return;Thread.sleep(9)};error("Timed out "+a.notice+" "+b.notice)}
+ try{
+  a.connect(true);waitFor{!a.pending};b.connect(false,a.link!!.code,"127.0.0.1")
+  waitFor{a.state.people.size==2&&b.state.people.size==2}
+  a.enter();waitFor{b.screen=="play"};b.pad.tap(1);b.pad.fire=true
+  waitFor{a.state.people[1].slot==1&&b.state.people[1].ammo[1]<8}
+  b.leave();waitFor{a.screen=="result"}
+  println("PASS two native Kotlin sessions over loopback TCP, join, host, swap, fire, disconnect and result")
+ }finally{a.leave();b.leave()}
+}

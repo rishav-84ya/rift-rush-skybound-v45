@@ -1,3 +1,4 @@
+import {NativeRelay} from './Relay.js';
 import {CupRoom} from '../circuit/Room.js';
 import {ArcRoom} from '../arc/server/GameRoom.js';
 import {StormRoom} from '../storm/server/GameRoom.js';
@@ -12,6 +13,10 @@ export class GameRoom41 extends DurableObject {
   peers=new Set();
   bytes=0; intervals=0; late=0;
   fetch(request){
+    if(new URL(request.url).searchParams.get('nova')==='11'){
+      this.league??=new NativeRelay();
+      return this.league.fetch(request);
+    }
     if(new URL(request.url).searchParams.get('nova')==='10'){
       this.cup??=new CupRoom();
       return this.cup.fetch(request);

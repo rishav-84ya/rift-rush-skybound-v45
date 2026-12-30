@@ -1,0 +1,6 @@
+/out/
+/tools/
+/assets/*
+!/assets/OFL.txt
+*.p12
+*.pass
