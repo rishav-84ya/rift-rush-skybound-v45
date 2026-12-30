@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
-  <title id="title">RIFT Line Arena — V45</title>
+  <title id="title">Rift Rush</title>
   <desc id="desc">Original promotional artwork with a dark futuristic arena, cyan and mint lighting, two opposing players and geometric platforms. Not a gameplay screenshot.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#070d1c"/><stop offset=".58" stop-color="#122638"/><stop offset="1" stop-color="#10152c"/></linearGradient>
@@ -53,9 +53,9 @@
     <path d="M0 0H658L541 420H0Z" fill="#080f1d" fill-opacity=".92"/>
     <path d="M658 0L541 420" stroke="#58e4d2" stroke-opacity=".55" stroke-width="2"/>
     <path d="M57 55H113L100 68H57Z" fill="url(#mint)"/>
-    <text x="126" y="68" fill="#b8c9d9" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="bold" letter-spacing="4">RIFT RUSH / SKYBOUND</text>
-    <text x="54" y="170" fill="#f0f7ff" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-3">RIFT LINE</text>
-    <text x="53" y="255" fill="url(#mint)" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-2">ARENA</text>
+    <text x="126" y="68" fill="#b8c9d9" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="bold" letter-spacing="4">JETPACK / ARENA</text>
+    <text x="54" y="170" fill="#f0f7ff" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-3">RIFT</text>
+    <text x="53" y="255" fill="url(#mint)" font-family="Arial,Helvetica,sans-serif" font-size="91" font-weight="900" letter-spacing="-2">RUSH</text>
     <text x="58" y="289" fill="#b9d1e2" font-family="Arial,Helvetica,sans-serif" font-size="21">Real friends. Real matches.</text>
     <path d="M58 322H496" stroke="#325267"/>
     <g font-family="Arial,Helvetica,sans-serif">
