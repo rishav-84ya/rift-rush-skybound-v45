@@ -16,6 +16,8 @@
 
 [Watch the MP4](https://rift-rush-skybound-v45.officialtips527.workers.dev/pixel/reel.mp4) or [play the sound effects](https://rift-rush-skybound-v45.officialtips527.workers.dev/pixel/combat.mp3). The 12-second clip uses the Kotlin game renderer with game sounds mixed in. There is no dialogue.
 
+![Animated illustration of Pixel World](docs/project-motion.svg)
+
 ## Install on Android
 
 1. [Download RIFTRUSH-V45.apk](https://rift-rush-skybound-v45.officialtips527.workers.dev/download?build=4518). Wait for the download to finish, then open **Files → Downloads** and tap the APK.
@@ -183,3 +185,11 @@ e1de8884ea5cb2c323170ebae7307c46969f4df4c8acddce53970e67697d5958
 **Designed and developed by [Rishav Chaurasiya](https://github.com/rishav-84ya)**
 
 </div>
+
+---
+
+<p align="center">
+  <a href="https://github.com/rishav-84ya"><img src="https://raw.githubusercontent.com/rishav-84ya/rishav-84ya/main/art/rishav.png" width="54" height="54" alt="Rishav Chaurasiya pixel portrait"></a><br>
+  <strong>Rishav Chaurasiya</strong><br>
+  <a href="https://github.com/rishav-84ya">GitHub profile · @rishav-84ya</a> &nbsp; · &nbsp; <a href="https://github.com/rishav-84ya/rift-rush-skybound-v45">Repository</a> &nbsp; · &nbsp; <a href="https://github.com/rishav-84ya?tab=repositories">All projects</a>
+</p>
